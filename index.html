@@ -1,0 +1,2308 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>【社内用】建物定期管理 報告書作成</title>
+  
+  <!-- ★ PWA & ネイティブアプリ化の設定 ★ -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="報告書作成">
+  
+  <!-- ★ アプリアイコン（JSで高画質PNGを自動生成してiOS/Android完全対応） ★ -->
+  <link rel="apple-touch-icon" id="pwa-apple-icon" href="">
+  <link rel="icon" type="image/png" id="pwa-icon" href="">
+  
+  <!-- Manifest (インライン化) -->
+  <link rel="manifest" href='data:application/manifest+json,{"name":"建物定期管理 報告書作成システム","short_name":"報告書作成","start_url":".","display":"standalone","background_color":"#f1f5f9","theme_color":"#1e3a8a","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iIzFFM0E4QSIvPjxwYXRoIGQ9Ik04MCA0MGg5NmEyNCAyNCAwIDAgMSAyNCAyNHYxMjhBMjQgMjQgMCAwIDEgMTc2IDIxNkg4MGEyNCAyNCAwIDAgMS0yNC0yNFY2NGEyNCAyNCAwIDAgMSAyNC0yNHptMCAxNmE4IDggMCAwIDAtOCA4djEyOGE4IDggMCAwIDAgOCA4aDk2YTggOCAwIDAgMCA4LThWNjRhOCA4IDAgMCAwLTgtOEg4MHptMTYgMzJoNjR2MTZINzJWODh6bTAgMzJoNjR2MTZINzJ2LTE2em0wIDMySDk2djE2SDcydi0xNnoiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=","sizes":"192x192","type":"image/svg+xml"},{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cmVjdCB3aWR0aD0iMjU2IiBoZWlnaHQ9IjI1NiIgZmlsbD0iIzFFM0E4QSIvPjxwYXRoIGQ9Ik04MCA0MGg5NmEyNCAyNCAwIDAgMSAyNCAyNHYxMjhBMjQgMjQgMCAwIDEgMTc2IDIxNkg4MGEyNCAyNCAwIDAgMS0yNC0yNFY2NGEyNCAyNCAwIDAgMSAyNC0yNHptMCAxNmE4IDggMCAwIDAtOCA4djEyOGE4IDggMCAwIDAgOCA4aDk2YTggOCAwIDAgMCA4LThWNjRhOCA4IDAgMCAwLTgtOEg4MHptMTYgMzJoNjR2MTZINzJWODh6bTAgMzJoNjR2MTZINzJ2LTE2em0wIDMySDk2djE2SDcydi0xNnoiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=","sizes":"512x512","type":"image/svg+xml"} ]}'>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <!-- EXIF.js -->
+  <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
+
+  <style>
+    body, .print-page { font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+    .print-page { box-sizing: border-box !important; background: white !important; }
+    
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @keyframes alertShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .input-error-shake {
+      animation: alertShake 0.4s ease-in-out;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25) !important;
+    }
+
+    .floating-text-element {
+      position: absolute; cursor: move; font-family: 'Noto Sans JP', sans-serif; font-weight: 900;
+      white-space: nowrap; padding: 6px 10px; border: 2px dashed transparent; user-select: none;
+      transform: translate(-50%, -50%); border-radius: 6px; transition: border-color 0.1s; z-index: 20;
+      -webkit-text-stroke: 1px #ffffff; paint-order: stroke fill; filter: drop-shadow(1px 1px 1.5px rgba(0, 0, 0, 0.45));
+    }
+    .floating-text-element.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.15); z-index: 30; }
+    .floating-text-delete {
+      position: absolute !important; top: -12px !important; right: -12px !important; background: #ef4444 !important;
+      color: #ffffff !important; border-radius: 9999px !important; width: 24px !important; height: 24px !important;
+      display: none !important; align-items: center !important; justify-content: center !important;
+      font-size: 13px !important; font-weight: 900 !important; cursor: pointer !important;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3) !important; -webkit-text-stroke: 0px transparent !important; filter: none !important;
+      line-height: 1 !important; text-align: center !important; font-family: system-ui, -apple-system, sans-serif !important;
+    }
+    .floating-text-element.active .floating-text-delete { display: flex !important; }
+
+    /* ★ 印刷・PDF出力専用のスタイル設定 (スマホでの横向き絶対防衛線) ★ */
+    @media print {
+      @page { 
+        size: landscape !important; /* スマホやブラウザへの大前提としての横向き指示 */
+        size: A4 landscape !important; /* 標準的なA4横サイズ */
+        margin: 0 !important; 
+      }
+      
+      html, body {
+        width: 297mm !important;
+        height: 210mm !important;
+        background-color: white !important;
+        -webkit-print-color-adjust: exact !important; 
+        print-color-adjust: exact !important; 
+        overflow: visible !important;
+      }
+      
+      .no-print, header, nav, button, footer, #ios-install-banner, #draft-restore-banner { 
+        display: none !important; 
+      }
+      
+      #preview-wrapper { 
+        height: auto !important; 
+        overflow: visible !important; 
+        border: none !important; 
+        box-shadow: none !important; 
+        background: transparent !important; 
+        margin: 0 !important; 
+        padding: 0 !important; 
+        transform: none !important;
+      }
+      
+      /* A4横の物理サイズ 297mm × 210mm を強制割り当てして縮小・崩れを防ぐ */
+      .print-page { 
+        width: 297mm !important; 
+        height: 210mm !important; 
+        position: relative !important; 
+        transform: none !important; 
+        top: auto !important; 
+        left: auto !important; 
+        margin: 0 auto !important; 
+        box-shadow: none !important; 
+        page-break-after: always !important; 
+        page-break-inside: avoid !important; 
+        box-sizing: border-box !important;
+      }
+      
+      .print-page:last-child { 
+        page-break-after: auto !important; 
+      }
+    }
+    
+    /* 描き込みエディタ時のスクロールロック用 */
+    body.modal-open { overflow: hidden; position: fixed; width: 100%; height: 100%; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 flex flex-col antialiased">
+
+  <!-- ★ iOS向けインストール案内バナー ★ -->
+  <div id="ios-install-banner" class="bg-blue-600 text-white p-3 shadow-md no-print hidden z-50">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">📱</span>
+        <div>
+          <p class="font-bold">アプリとしてホーム画面に追加できます</p>
+          <p class="text-blue-100">画面下の「共有アイコン（四角から上矢印）」をタップし、「ホーム画面に追加」を選択すると全画面で快適に使えます。</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('ios-install-banner').style.display='none'" class="bg-white/20 hover:bg-white/30 text-white font-bold p-2 rounded-full">✕</button>
+    </div>
+  </div>
+
+  <div id="draft-restore-banner" class="bg-indigo-900 text-white py-3 px-4 shadow-md no-print hidden">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">💾</span>
+        <div class="text-xs">
+          <p class="font-bold">前回の編集途中のデータ（自動保存された下書き）があります。</p>
+          <p class="text-slate-300">ブラウザが閉じたり、リロードされた際に入力していたデータを復元できます。</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="restoreDraftData()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-1.5 rounded shadow transition flex-shrink-0">
+          下書きを復元する
+        </button>
+        <button type="button" onclick="discardDraftData()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-3 py-1.5 rounded transition flex-shrink-0">
+          新しく作成（下書き削除）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="bg-gradient-to-r from-blue-900 to-indigo-950 text-white shadow-md py-3.5 px-4 lg:px-6 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 p-2 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-wider">定期管理・施工 報告書作成システム</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span id="auto-save-indicator" class="text-[10px] bg-slate-800 text-slate-400 px-2 py-1 rounded border border-slate-700 flex items-center gap-1 font-medium transition-all">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+          変更を検知中...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-white border-b border-slate-200 shadow-sm py-2 px-4 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-center items-center w-full gap-2">
+      <button type="button" id="tab-cleaning" onclick="switchAppMode('cleaning')" class="flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-blue-600 text-white shadow-sm whitespace-nowrap">
+        🧼 定期清掃
+      </button>
+      <button type="button" id="tab-construction" onclick="switchAppMode('construction')" class="flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap">
+        🏗️ 工事報告
+      </button>
+      <!-- ★ 履歴から作成ボタンを追加 ★ -->
+      <button type="button" onclick="openHistoryModal()" class="w-full sm:w-auto mt-2 sm:mt-0 justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 shadow-sm whitespace-nowrap ml-auto">
+        🕒 過去の履歴から作成
+      </button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 lg:p-6 flex flex-col lg:grid lg:grid-cols-12 gap-6 items-start">
+    
+    <section class="lg:col-span-5 order-1 lg:col-start-1 lg:row-start-1 space-y-5 no-print w-full">
+      
+      <div id="form-cleaning-area" class="space-y-5">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <div class="flex justify-between items-center mb-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 bg-blue-600 rounded-full"></span>
+              物件テンプレート選択
+            </h2>
+            <button type="button" onclick="openAddTemplateModal()" class="text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-1 rounded-md flex items-center gap-1 transition" title="新しい物件を登録します">
+              ➕ 物件を追加
+            </button>
+          </div>
+          <div id="template-buttons-grid" class="grid grid-cols-2 gap-1.5 max-h-[180px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 bg-blue-600 rounded-full"></span>
+            報告書 基本情報
+          </h2>
+          
+          <div class="p-2.5 bg-blue-50 border border-blue-100 rounded-lg flex items-start gap-2.5">
+            <span class="text-base">🏢</span>
+            <div class="flex-1 min-w-0">
+              <span class="text-[9px] uppercase font-bold text-blue-600 tracking-wider">現在選択中の物件</span>
+              <h3 id="current-template-building" class="text-xs font-bold text-slate-950 truncate">星合ビル</h3>
+              <p id="current-template-client" class="text-[10px] text-slate-600 truncate">本郷 令子・林田 栄子様</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-1">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">作業日</label>
+              <input type="date" id="input-work-date" onchange="syncDates(this.value)" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">作業開始</label>
+              <input type="time" id="input-start-time" onchange="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" value="08:00">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">作業終了</label>
+              <input type="time" id="input-end-time" onchange="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" value="09:30">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">報告日</label>
+              <input type="date" id="input-report-date" onchange="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">作業担当者</label>
+              <input type="text" id="input-staff" oninput="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="宮本">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">報告者</label>
+              <input type="text" id="input-reporter" oninput="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="宮本">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">報告書摘要</label>
+            <div class="flex gap-1">
+              <select id="input-summary" onchange="updatePreview()" class="flex-1 text-xs border border-slate-300 rounded-lg p-1.5 pr-10 focus:ring-1 focus:ring-blue-500 outline-none bg-white font-bold truncate">
+              </select>
+              <button type="button" onclick="addNewOption('summary')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 rounded-lg text-xs">➕</button>
+              <button type="button" onclick="removeSelectedOption('summary')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2 rounded-lg text-xs">🗑️</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">
+              ご報告事項 / 特記事項 
+            </label>
+            <div class="flex gap-1 min-w-0 w-full">
+              <select id="input-notes" onchange="updatePreview()" class="flex-1 min-w-0 w-full text-xs border border-slate-300 rounded-lg p-1.5 pr-10 focus:ring-1 focus:ring-blue-500 outline-none bg-white font-bold block truncate">
+              </select>
+              <button type="button" onclick="addNewOption('notes')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 rounded-lg text-xs shrink-0">➕</button>
+              <button type="button" onclick="removeSelectedOption('notes')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2 rounded-lg text-xs shrink-0">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="form-construction-area" class="space-y-5 hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3" id="const-basic-info-box">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 bg-indigo-600 rounded-full"></span>
+            工事報告 基本情報
+          </h2>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">工事名称</label>
+            <input type="text" id="const-input-building" oninput="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none font-bold" placeholder="例：APARTMENTストーンエイジ 鉄部防錆塗装工事">
+          </div>
+
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-8">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">施工場所 (物件名など)</label>
+              <input type="text" id="const-input-location" oninput="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="例：APARTMENTストーンエイジ">
+            </div>
+            <div class="col-span-4">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">号室</label>
+              <input type="text" id="const-input-room" oninput="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="例：101号室">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">工事期間の設定</label>
+              <select id="const-date-type" onchange="toggleConstDateInputs()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 pr-10 focus:ring-1 focus:ring-blue-500 outline-none bg-white font-bold truncate">
+                <option value="single" selected>単日 (1日のみ)</option>
+                <option value="range">複数日 (工期指定)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">報告日</label>
+              <input type="date" id="const-input-report-date" onchange="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div id="const-start-date-container">
+              <label id="const-start-date-label" class="block text-[10px] font-bold text-slate-600 mb-1">工事日</label>
+              <input type="date" id="const-input-work-date" onchange="syncConstDates(this.value)" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+            <div id="const-end-date-container" class="hidden">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">工期終了日</label>
+              <input type="date" id="const-input-end-date" onchange="syncConstEndDates(this.value)" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">報告者 <span class="text-red-500">*必須</span></label>
+            <select id="const-input-reporter" onchange="updatePreview()" class="w-full text-xs border border-slate-300 rounded-lg p-1.5 pr-10 focus:ring-1 focus:ring-blue-500 outline-none font-bold bg-white text-slate-900 border-indigo-200 focus:border-indigo-500 truncate">
+              <option value="">-- 選択してください（必須） --</option>
+              <option value="後藤">後藤</option>
+              <option value="宮本">宮本</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold text-slate-600 mb-1">
+              工事に関する特記事項
+            </label>
+            <div class="flex gap-1 min-w-0 w-full items-center">
+              <select id="const-input-notes" onchange="handleConstNotesSelectChange(this.value)" class="w-[35%] min-w-0 text-xs border border-slate-300 rounded-lg p-1.5 pr-10 focus:ring-1 focus:ring-blue-500 outline-none bg-white font-bold block truncate">
+              </select>
+              <input type="text" id="const-input-notes-custom" oninput="updatePreview()" class="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg p-1.5 focus:ring-1 focus:ring-blue-500 outline-none font-semibold" placeholder="直接入力も可能です">
+              <button type="button" onclick="addNewOption('notes_const')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 rounded-lg text-xs shrink-0">➕</button>
+              <button type="button" onclick="removeSelectedOption('notes_const')" class="bg-red-100 hover:bg-red-200 text-red-700 font-bold px-2 rounded-lg text-xs shrink-0">🗑️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex justify-between items-center gap-2">
+          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+            <span class="w-1.5 h-3.5 bg-blue-600 rounded-full"></span>
+            実績写真と施工内容
+          </h2>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="clearAllPhotos()" class="text-[10px] bg-white hover:bg-red-50 text-red-600 border border-red-200 font-bold px-2 py-1 rounded flex items-center gap-0.5 transition shadow-sm" title="すべての写真を消去して空にします">
+              🧹 クリア
+            </button>
+            <label class="text-[10px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-2 py-1 rounded flex items-center gap-0.5 transition cursor-pointer shadow-sm">
+              📸 複数追加
+              <input type="file" multiple accept="image/*" onchange="handleMultipleImagesUpload(event, true)" class="hidden">
+            </label>
+            <button type="button" onclick="addPhotoItem()" class="text-[10px] bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold px-2 py-1 rounded flex items-center gap-0.5 transition shadow-sm">
+              ➕ 1枠追加
+            </button>
+          </div>
+        </div>
+
+        <div id="layout-pattern-container" class="p-2.5 bg-slate-100 border border-slate-200 rounded-lg hidden">
+          <label class="block text-[10px] font-extrabold text-slate-600 mb-1.5">📄 4枚以下掲載時の用紙レイアウト設定</label>
+          <div class="grid grid-cols-2 gap-1 bg-slate-200 p-0.5 rounded-md">
+            <button type="button" id="btn-layout-cols4" onclick="setLayoutPattern4('cols4')" class="py-1.5 px-3 text-[10px] font-bold rounded transition-all text-center">
+              📋 縦特化 (1行4列並び)
+            </button>
+            <button type="button" id="btn-layout-cols2" onclick="setLayoutPattern4('cols2')" class="py-1.5 px-3 text-[10px] font-bold rounded transition-all text-center">
+              🖼️ 横特化 (2行2列並び)
+            </button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="p-2 bg-slate-50 border border-dashed border-slate-300 rounded-lg w-full transition-colors duration-200">
+          <label class="flex flex-col items-center justify-center cursor-pointer hover:bg-slate-100/70 p-1.5 transition h-full w-full">
+            <div class="flex items-center gap-1 text-slate-700 pointer-events-none">
+              <span class="text-sm">📸</span>
+              <span class="text-[10px] font-bold">複数写真をまとめて一括流し込み (タップで選択)</span>
+            </div>
+            <input type="file" multiple accept="image/*" onchange="handleMultipleImagesUpload(event, false)" class="hidden">
+          </label>
+        </div>
+
+        <div id="photo-items-container" class="space-y-3.5 max-h-[500px] overflow-y-auto pr-1"></div>
+      </div>
+
+    </section>
+
+    <section class="lg:col-span-7 order-2 lg:col-start-6 lg:row-start-1 lg:row-span-2 flex flex-col items-center min-w-0 w-full">
+      <div class="w-full mb-3 flex justify-between items-center bg-white p-3 rounded-lg border border-slate-200 shadow-sm no-print">
+        <span class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          A4横 プレビュー
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="triggerAutoFit()" class="bg-slate-100 text-[10px] font-bold hover:bg-slate-200 text-slate-700 px-2 py-1.5 rounded">💻 フィット</button>
+          
+          <button type="button" onclick="triggerDownloadPDF()" class="bg-emerald-600 text-[11px] font-bold hover:bg-emerald-700 text-white px-3 py-1.5 rounded shadow-sm flex items-center gap-1 cursor-pointer animate-pulse">
+            🖨️ 印刷 / PDF保存
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-wrapper" class="w-full overflow-hidden relative border shadow-xl bg-slate-200 rounded-sm" style="min-height: 400px; transition: height 0.1s ease-out;">
+      </div>
+    </section>
+
+    <section class="lg:col-span-5 order-3 lg:col-start-1 lg:row-start-2 w-full no-print">
+      <div id="recipient-card-box" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <span class="w-1.5 h-3.5 bg-indigo-600 rounded-full"></span>
+          PDFメール自動送信アシスタント
+        </h2>
+        
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] leading-relaxed text-slate-600 space-y-1">
+          <p class="font-bold text-indigo-900 flex items-center gap-1">💡 印刷方式による送信手順</p>
+          <ul class="list-disc pl-4 space-y-0.5">
+            <li>「メール作成・起動」ボタンを押すと、まず印刷画面が開きます。送信先を「PDFとして保存」にしてご自身のPC/スマホに保存してください。</li>
+            <li>印刷画面が閉じると、選択した宛先と下書きが入ったメーラーが自動で立ち上がります。</li>
+            <li>先ほど保存したPDFをメールに添付して送信してください。</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs">
+          <div class="font-bold text-slate-700 mb-1 flex items-center justify-between">
+            <span class="flex items-center gap-1">⭐ よく送る宛先</span>
+            <button type="button" onclick="clearAllRecipientsCheck()" class="text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded transition shadow-sm cursor-pointer border border-slate-300">🧹 一括クリア</button>
+          </div>
+          
+          <div id="favorite-recipients-list" class="space-y-1.5"></div>
+          
+          <div class="border-t border-slate-200 pt-2.5 mt-2">
+            <button type="button" onclick="toggleAccordion('other-recipients-accordion')" class="w-full flex justify-between items-center text-left py-1 text-slate-600 hover:text-slate-900 font-bold text-[11px] focus:outline-none">
+              <span class="flex items-center gap-1">📂 その他の連絡先を表示する</span>
+              <span id="accordion-arrow">▼</span>
+            </button>
+            <div id="other-recipients-accordion" class="hidden mt-2 space-y-1.5 max-h-[220px] overflow-y-auto pr-1">
+              <div id="other-recipients-list" class="space-y-1.5 pt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" onclick="launchMailComposer()" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-2.5 px-4 rounded-lg text-xs shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+          📧 印刷・保存してメールを起動
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 描き込みエディタモーダル -->
+  <div id="draw-stamp-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[100] items-center justify-center hidden no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-4xl p-5 flex flex-col h-[90vh]">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎨</span>
+          <h3 class="text-sm font-bold text-white">写真描き込みエディタ (黒板スタンプ)</h3>
+        </div>
+        <button type="button" onclick="closeDrawStampModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div class="flex-1 min-h-0 py-4 flex flex-col lg:grid lg:grid-cols-12 gap-4">
+        <!-- ツールパネル -->
+        <div class="lg:col-span-3 bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-row lg:flex-col justify-between text-xs text-slate-300 gap-2 overflow-x-auto lg:overflow-visible">
+          <div class="flex lg:flex-col gap-4 lg:space-y-4">
+            <div class="flex-shrink-0">
+              <p class="font-bold text-white mb-2 text-[10px] lg:text-xs">1. ツール</p>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" id="tool-pencil" onclick="setDrawTool('pencil')" class="py-1.5 px-2 bg-indigo-600 text-white rounded font-bold border border-indigo-500 hover:bg-indigo-700 flex items-center gap-1 justify-center cursor-pointer">✏️</button>
+                <button type="button" id="tool-arrow" onclick="setDrawTool('arrow')" class="py-1.5 px-2 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 hover:bg-slate-700 flex items-center gap-1 justify-center cursor-pointer">➡️</button>
+                <button type="button" id="tool-circle" onclick="setDrawTool('circle')" class="py-1.5 px-2 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 hover:bg-slate-700 flex items-center gap-1 justify-center cursor-pointer">⭕</button>
+                <button type="button" id="tool-text" onclick="setDrawTool('text')" class="py-1.5 px-2 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 hover:bg-slate-700 flex items-center gap-1 justify-center cursor-pointer">💬</button>
+              </div>
+            </div>
+
+            <div class="flex-shrink-0">
+              <p class="font-bold text-white mb-2 text-[10px] lg:text-xs">2. 色</p>
+              <div class="grid grid-cols-3 lg:grid-cols-6 gap-1 w-[100px] lg:w-auto">
+                <button type="button" id="color-red" onclick="setDrawColor('#ef4444')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-red-500 border-4 border-slate-900 ring-2 ring-indigo-500 transition scale-110 shadow-lg cursor-pointer"></button>
+                <button type="button" id="color-yellow" onclick="setDrawColor('#eab308')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-yellow-500 border-2 border-slate-700 hover:scale-105 transition cursor-pointer"></button>
+                <button type="button" id="color-blue" onclick="setDrawColor('#3b82f6')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-blue-500 border-2 border-slate-700 hover:scale-105 transition cursor-pointer"></button>
+                <button type="button" id="color-green" onclick="setDrawColor('#10b981')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-emerald-500 border-2 border-slate-700 hover:scale-105 transition cursor-pointer"></button>
+                <button type="button" id="color-white" onclick="setDrawColor('#ffffff')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-white border-2 border-slate-700 hover:scale-105 transition cursor-pointer"></button>
+                <button type="button" id="color-black" onclick="setDrawColor('#000000')" class="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-black border-2 border-slate-700 hover:scale-105 transition cursor-pointer"></button>
+              </div>
+            </div>
+
+            <div class="flex-shrink-0 hidden lg:block">
+              <p class="font-bold text-white mb-2">3. 太さ・サイズ</p>
+              <div class="flex gap-2">
+                <button type="button" onclick="setDrawWidth(3)" id="width-thin" class="flex-1 py-1 bg-indigo-600 text-white rounded font-bold border border-indigo-500 cursor-pointer">標準 (細)</button>
+                <button type="button" onclick="setDrawWidth(8)" id="width-thick" class="flex-1 py-1 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 cursor-pointer">強調 (太)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex lg:flex-col gap-2 mt-2 lg:mt-0 flex-shrink-0 items-center justify-center">
+            <button type="button" onclick="undoDraw()" class="px-2 lg:w-full py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded border border-slate-700 cursor-pointer">↩️ 戻す</button>
+            <button type="button" onclick="clearDrawCanvas()" class="px-2 lg:w-full py-1.5 bg-red-950/40 hover:bg-red-900/60 text-red-400 font-bold rounded border border-red-900/50 cursor-pointer">🗑️ 全消去</button>
+          </div>
+        </div>
+
+        <!-- キャンバスエリア -->
+        <div class="lg:col-span-9 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex items-center justify-center relative min-h-0 flex-1" id="draw-board-wrapper">
+          <div class="relative inline-block max-w-full max-h-full" id="canvas-container">
+            <canvas id="draw-canvas" class="block max-w-full max-h-full cursor-crosshair bg-slate-900 touch-none"></canvas>
+            <div id="text-layer-container" class="absolute inset-0 z-10 pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-3 border-t border-slate-800">
+        <p class="text-[10px] text-slate-400 hidden sm:block">※文字ツールは写真をクリックで追加。追加後、ドラッグで移動や色・サイズの変更が可能です。</p>
+        <div class="flex gap-2 w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeDrawStampModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition cursor-pointer">破棄して閉じる</button>
+          <button type="button" onclick="saveDrawCanvasResult()" class="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold rounded-lg shadow-md transition cursor-pointer">適用する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ★ 物件追加モーダル ★ -->
+  <div id="add-template-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden no-print">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg p-5 space-y-3.5 mx-3">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          🏢 新しい物件の追加登録
+        </h3>
+        <button type="button" onclick="closeAddTemplateModal()" class="text-slate-400 hover:text-slate-600 text-base">✕</button>
+      </div>
+      
+      <form id="add-template-form" onsubmit="handleSaveNewTemplate(event)" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">物件名称 (必須)</label>
+          <input type="text" id="modal-building" required class="w-full text-xs border border-slate-300 rounded-lg p-2 outline-none focus:ring-1 focus:ring-blue-500" placeholder="例：APARTMENTストーンエイジ">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">お名前 / 宛先 (必須)</label>
+          <input type="text" id="modal-client" required class="w-full text-xs border border-slate-300 rounded-lg p-2 outline-none focus:ring-1 focus:ring-blue-500" placeholder="例：松井京子様">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">デフォルト担当者</label>
+            <input type="text" id="modal-staff" class="w-full text-xs border border-slate-300 rounded-lg p-2 outline-none" value="宮本">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">デフォルト報告者</label>
+            <input type="text" id="modal-reporter" class="w-full text-xs border border-slate-300 rounded-lg p-2 outline-none" value="宮本">
+          </div>
+        </div>
+        <div class="p-2.5 bg-amber-50 border border-amber-200 rounded-lg">
+          <p class="font-bold text-amber-800 text-[10px] mb-0.5">⚠️ 登録時の初期作業について</p>
+          <p class="text-amber-700 leading-relaxed text-[10px]">
+            登録後、新規物件用のダミー作業スロットが8件自動作成されます。写真のアップロードや作業の書き換えは作成後にいつでも可能です。
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeAddTemplateModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition text-xs">キャンセル</button>
+          <button type="submit" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition text-xs">登録する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ★ 履歴一覧モーダル ★ -->
+  <div id="history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[80] flex items-center justify-center hidden no-print">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-2xl p-5 space-y-3.5 flex flex-col max-h-[90vh] mx-3">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-200">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          🕒 過去の作成履歴から復元する
+        </h3>
+        <button type="button" onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 text-base">✕</button>
+      </div>
+      
+      <div class="p-2 bg-indigo-50 text-indigo-800 text-[10px] rounded border border-indigo-100">
+        過去に「PDF保存」または「メール起動」した時の状態が最大30件まで自動保存されています。<br>
+        ここから復元すると、当時の写真や特記事項がそのままコピーされ、簡単に新規作成が可能です。
+      </div>
+
+      <div id="history-list-container" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+        <!-- 履歴リストがここに描画されます -->
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 text-right">
+        <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition text-xs">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 text-center mt-auto border-t border-slate-800 no-print">
+    <p>© 2026 建物定期管理サービス共同体. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ========== PWA Service Worker (インライン登録) ==========
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      const swCode = `
+        const CACHE_NAME = 'report-system-v2';
+        self.addEventListener('install', (e) => { self.skipWaiting(); });
+        self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            fetch(e.request).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl).catch(err => console.log('SW setup skipped.'));
+    }
+
+    // iOSインストールバナーの制御
+    const isIos = () => {
+      const userAgent = window.navigator.userAgent.toLowerCase();
+      return /iphone|ipad|ipod/.test(userAgent);
+    };
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isIos() && !isStandalone()) {
+      const banner = document.getElementById('ios-install-banner');
+      if (banner) banner.classList.remove('hidden');
+    }
+
+    // ★ PWA用高画質PNGアイコン自動生成システム (iOS/Android対応) ★
+    function generateAppIcons() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        
+        // 1. 深みのある濃紺（ネイビーブルー）背景
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(0, 0, 180, 180);
+        
+        // 2. 白いバインダー（報告書）シート
+        ctx.fillStyle = '#ffffff';
+        const x = 50, y = 45, w = 80, h = 100, r = 8;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, w, h, r);
+        } else {
+          ctx.rect(x, y, w, h);
+        }
+        ctx.fill();
+        
+        // 3. バインダークリップ
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x + 20, y - 8, 40, 16, 4);
+        } else {
+          ctx.rect(x + 20, y - 8, 40, 16);
+        }
+        ctx.fill();
+        
+        // 4. 書類のライン
+        ctx.strokeStyle = '#1e3a8a';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        
+        ctx.beginPath();
+        ctx.moveTo(x + 16, y + 30);
+        ctx.lineTo(x + 64, y + 30);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(x + 16, y + 55);
+        ctx.lineTo(x + 64, y + 55);
+        ctx.stroke();
+        
+        ctx.beginPath();
+        ctx.moveTo(x + 16, y + 80);
+        ctx.lineTo(x + 48, y + 80);
+        ctx.stroke();
+        
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('pwa-apple-icon').setAttribute('href', dataUrl);
+        document.getElementById('pwa-icon').setAttribute('href', dataUrl);
+      } catch (e) {
+        console.error("Failed to generate PNG icons:", e);
+      }
+    }
+
+    // ========== DB Setup (IndexedDB: drafts & history) ==========
+    const DB_NAME = 'BuildingReportSystemDB';
+    const DB_VERSION = 2; // バージョンアップして history ストアを追加
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('drafts')) {
+            db.createObjectStore('drafts');
+          }
+          if (!db.objectStoreNames.contains('history')) {
+            db.createObjectStore('history', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ========== App State ==========
+    let currentMode = 'cleaning';
+    let photoItems = [];
+    let constPhotoItems = [];
+    let currentZoom = 1.0;
+    let activeTemplateKey = 'hoshiai';
+    let layoutPattern4 = 'cols2';
+
+    let recipientsList = [
+      { name: "後藤駿太", email: "s-gotoh@keishome.co.jp", favorite: true, checked: false },
+      { name: "宮本直稀", email: "n-miyamoto@keishome.co.jp", favorite: true, checked: false },
+      { name: "高倉昂瑛", email: "k-takakura@keishome.co.jp", favorite: true, checked: false },
+      { name: "岡田知明", email: "t-okada@keishome.co.jp", favorite: true, checked: false },
+      { name: "三坂和己", email: "k-misaka@keishome.co.jp", favorite: false, checked: false },
+      { name: "中橋良介", email: "r-nakahashi@keishome.co.jp", favorite: false, checked: false },
+      { name: "前田綾", email: "a-maeda@keishome.co.jp", favorite: false, checked: false },
+      { name: "大塩直弘", email: "n-ooshio@keishome.co.jp", favorite: false, checked: false },
+      { name: "大谷昌弘", email: "m-ohtani@keishome.co.jp", favorite: false, checked: false },
+      { name: "安田雄次郎", email: "y-yasuda@keishome.co.jp", favorite: false, checked: false },
+      { name: "小川伸介", email: "s-ogawa@keishome.co.jp", favorite: false, checked: false },
+      { name: "小谷望美", email: "n-kotani@keishome.co.jp", favorite: false, checked: false },
+      { name: "小野洋子", email: "y-ono@keishome.co.jp", favorite: false, checked: false },
+      { name: "山中晋輔", email: "s-yamanaka@keishome.co.jp", favorite: false, checked: false },
+      { name: "岩尾良樹", email: "y-iwao@keishome.co.jp", favorite: false, checked: false },
+      { name: "文山幸子", email: "s-fumiyama@keishome.co.jp", favorite: false, checked: false },
+      { name: "曽我部美紗", email: "m-sogabe@keishome.co.jp", favorite: false, checked: false },
+      { name: "柊尚弥", email: "n-hiiragi@keishome.co.jp", favorite: false, checked: false },
+      { name: "澤村涼", email: "r-sawamura@keishome.co.jp", favorite: false, checked: false },
+      { name: "畑中里音", email: "r-hatanaka@keishome.co.jp", favorite: false, checked: false },
+      { name: "藤原奨生", email: "s-fujiwara@keishome.co.jp", favorite: false, checked: false },
+      { name: "西脇拓志", email: "t-nishiwaki@keishome.co.jp", favorite: false, checked: false },
+      { name: "野田千尋", email: "c-noda@keishome.co.jp", favorite: false, checked: false },
+      { name: "金沢龍二", email: "r-kanazawa@keishome.co.jp", favorite: false, checked: false },
+      { name: "鈴木実希子", email: "m-suzuki@keishome.co.jp", favorite: false, checked: false },
+      { name: "鈴木弘一", email: "k-suzuki@keishome.co.jp", favorite: false, checked: false },
+      { name: "陸奥いづみ", email: "i-mutsu@keishome.co.jp", favorite: false, checked: false },
+      { name: "高原綾花", email: "a-takahara@keishome.co.jp", favorite: false, checked: false }
+    ];
+
+    const RECIPIENTS_STORAGE_KEY = 'cleaning_system_recipients_v3_fixed';
+    const STORAGE_KEY_CUSTOM = 'cleaning_system_custom_templates_v3';
+
+    const OPTION_KEYS = {
+      summary: 'cleaning_opt_summary_v4', notes: 'cleaning_opt_notes_v4', zone: 'cleaning_opt_zone_v4', desc: 'cleaning_opt_desc_v4',
+      notes_const: 'const_opt_notes_v5', zone_const: 'const_opt_zone_v5', desc_const: 'const_opt_desc_v5'
+    };
+
+    const DEFAULT_OPTIONS = {
+      summary: ["定期清掃", "庭木剪定", "床清掃"],
+      notes: [
+        "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        "{{物件名}}の清掃作業時に修繕等の処置必要箇所を発見いたしました。別紙にて詳細をお送りさせて頂きます。"
+      ],
+      zone: ["ポーチ", "物件周辺", "廊下", "階段", "共用部", "駐車場", "屋上", "エレベーター", "その他", "ごみ置き場", "駐輪場", "テナント部分"],
+      desc: [
+        "掃除機をかけています", "入り口周辺の清掃を行っております。", "入り口周辺の清掃、草抜きを行っております。",
+        "通路・通路へのはみ出しが少ないよう整えさせていただきました。", "高圧洗浄にて床面の清掃を行っています",
+        "高圧洗浄にて平行面の清掃を行っています", "物件周辺の清掃、草抜きを行っております。", "床面の清掃を行っています",
+        "平行面の清掃を行っています", "手摺の清拭を行っています", "蜘蛛の巣の除去作業を行っています",
+        "不法投棄物の除去作業を行っています", "チラシごみの回収を行っています", "集合ポストの清掃を行っています",
+        "ＥＶ内外の清掃を行っています", "消火栓の清掃を行っています", "壁面の清掃を行っています",
+        "ガラス面の清掃を行っています", "落ち葉の除去作業を行っています", "モップ掛けを行っています",
+        "高圧洗浄にて清掃を行っています", "ポリッシャーにて床洗浄を行っています", "雑草の除去を行っております",
+        "マットの清掃を行っています", "溝部分の清掃を行っています", "水やりを行っています"
+      ],
+      notes_const: [
+        "{{物件名}} {{号室}}の工事は完了いたしました。",
+        "{{物件名}} {{号室}}の一部施工中に追加の修繕箇所が見つかりましたので、別途お見積りと共にご提案いたします。"
+      ],
+      zone_const: ["廊下", "階段", "キッチン", "浴室", "洗面台", "トイレ", "洗濯パン", "洋室", "和室", "玄関", "ベランダ", "給湯器", "エントランス", "屋外・駐輪場・駐車場", "その他"],
+      desc_const: [
+        "施工前状況です", "施工中状況です", "施工後状況です", "不具合箇所の状況確認・調査を行っています",
+        "既存器具の取り外し・撤去を行っています", "新規器具の取り付けを行っています", "水漏れ確認・テスト運転を行っています",
+        "補修・調整作業を行っています", "施工箇所の清掃・片付けを行っています"
+      ]
+    };
+
+    const DEFAULT_TEMPLATES = {
+      hoshiai: {
+        building: "星合ビル", client: "本郷 令子・林田 栄子様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "屋上", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      niban: {
+        building: "弐番館板宿", client: "荒木 裕貴様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清興を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      liveoak: {
+        building: "ライブオーク名谷町", client: "株式会社S・K・M様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "階段", desc: "不法投棄物の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "チラシごみの回収を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      stoneage: {
+        building: "APARTMENTストーンエイジ", client: "松井京子様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "物件周辺", desc: "通路・通路へのはみ出しが少ないよう整えさせていただきました。", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "通路・通路へのはみ出しが少ないよう整えさせていただきました。", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "廊下", desc: "高圧洗浄にて床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "高圧洗浄にて床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "階段", desc: "蜘蛛の巣の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "物件周辺", desc: "物件周辺 of 清掃、草抜きを行っております。", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "物件周辺 of 清掃、草抜きを行っております。", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      hamada: {
+        building: "濱田ビル", client: "有限会社濱田興産様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業中", zone: "テナント部分", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "溝部分の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "マットの清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "溝部分の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "モップ掛けを行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "テナント部分", desc: "水やりを行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      ancrest: {
+        building: "ANCREST KOBE", client: "株式会社NAIGAI 様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "エレベーター", desc: "ＥＶ内外の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "階段", desc: "壁面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "モップ掛けを行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "共用部", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "エレベーター", desc: "ＥＶ内外の清拭を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "壁面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      renostyle: {
+        building: "リノスタイル江井島", client: "有限会社エフエム建築設計様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "エレベーター", desc: "ＥＶ内外の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      shamaison: {
+        building: "シャーメゾンプレミアム離宮道", client: "近谷重秋様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清興を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      kmbill: {
+        building: "K・Mビル", client: "田中 明子様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業中", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "階段", desc: "手摺の清拭を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      sumaloft: {
+        building: "SumaLoft", client: "藤平 友理様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業中", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "階段", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      casadel: {
+        building: "カーサ・デラルベーロ 神戸", client: "神戸木材運輸株式会社様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業中", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "エレベーター", desc: "ＥＶ内外の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "共用部", desc: "掃除機をかけています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "ごみ置き場", desc: "不法投棄物の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "ごみ置き場", desc: "不法投棄物の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      greenpalace: {
+        building: "グリーンパレス", client: "渡辺三郎様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業中", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "階段", desc: "手摺の清拭を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "共用部", desc: "集合ポストの清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "ガラス面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業中", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      saintheure: {
+        building: "サンセジュール", client: "近谷 重秋様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業後", zone: "共用部", desc: "落ち葉 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐車場", desc: "落ち葉 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "手摺の清拭を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      sumaaquarium: {
+        building: "シャーメゾン須磨水族園前", client: "合同会社SA倶楽部様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業後", zone: "廊下", desc: "平行面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "雑草の除去を行っております", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "落ち葉 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "蜘蛛の巣 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      chateau: {
+        building: "シャトー正城", client: "正城商事有限会社様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業前", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      },
+      rahr: {
+        building: "ラール山下", client: "正城商事有限会社様", summary: "定期清掃", staff: "宮本", reporter: "宮本", notes: "{{物件名}}の定期清掃作業は問題なく完了しております。今後ともよろしくお願いいたします。",
+        items: [
+          { status: "作業前", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐輪場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "駐車場", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "共用部", desc: "落ち葉 of 除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false },
+          { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: false, pageBreakBefore: false }
+        ]
+      }
+    };
+
+    function getDropdownOptions(key) {
+      const stored = localStorage.getItem(OPTION_KEYS[key]);
+      if (stored) { return JSON.parse(stored); }
+      return DEFAULT_OPTIONS[key];
+    }
+
+    function getAllTemplates() {
+      const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM);
+      const customTemplates = customRaw ? JSON.parse(customRaw) : {};
+      return { ...DEFAULT_TEMPLATES, ...customTemplates };
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${month}-${day}`;
+    }
+
+    function createPlaceholderSvg(status, zone, detail) {
+      const text = `${status} - ${zone}`;
+      const canvas = document.createElement('canvas');
+      canvas.width = 300; canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 300, 180);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.strokeRect(10, 10, 280, 160); ctx.setLineDash([]);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#94a3b8'; ctx.font = "bold 11px 'Meiryo', sans-serif"; ctx.fillText("【撮影イメージ】", 150, 75);
+      ctx.fillStyle = '#64748b'; ctx.font = "bold 13px 'Meiryo', sans-serif"; ctx.fillText(text, 150, 105);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    window.onload = async function () {
+      generateAppIcons(); // ★ 読み込み時にアイコンを即時PNG生成して適用
+      const todayStr = getTodayString();
+      document.getElementById('input-work-date').value = todayStr;
+      document.getElementById('input-report-date').value = todayStr;
+      document.getElementById('const-input-work-date').value = todayStr;
+      document.getElementById('const-input-end-date').value = todayStr;
+      document.getElementById('const-input-report-date').value = todayStr;
+
+      initConstPhotoItems();
+      populateMainDropdowns();
+      toggleConstDateInputs();
+
+      renderTemplateButtons();
+      loadTemplate(activeTemplateKey);
+
+      initRecipients();
+      renderRecipients();
+
+      initDrawCanvasEvents();
+      await checkDraftDataOnLoad();
+      initDropZone();
+
+      window.addEventListener('resize', autoFitPreview);
+      setTimeout(autoFitPreview, 300);
+    };
+
+    function initRecipients() {
+      const stored = localStorage.getItem(RECIPIENTS_STORAGE_KEY);
+      if (stored) recipientsList = JSON.parse(stored);
+      else localStorage.setItem(RECIPIENTS_STORAGE_KEY, JSON.stringify(recipientsList));
+    }
+    function saveRecipients() { localStorage.setItem(RECIPIENTS_STORAGE_KEY, JSON.stringify(recipientsList)); }
+
+    function renderRecipients() {
+      const favoriteContainer = document.getElementById('favorite-recipients-list');
+      const otherContainer = document.getElementById('other-recipients-list');
+      if (!favoriteContainer || !otherContainer) return;
+      favoriteContainer.innerHTML = ""; otherContainer.innerHTML = "";
+      let hasFavorites = false; let hasOthers = false;
+
+      recipientsList.forEach((member, index) => {
+        let displayName = member.name;
+        if (currentMode === 'cleaning' && member.email === 'n-miyamoto@keishome.co.jp') displayName += "（自己保管用）";
+        else if (currentMode === 'construction' && member.email === 's-gotoh@keishome.co.jp') displayName += "（自己保管用）";
+
+        const itemHtml = `
+          <div class="flex items-center justify-between p-1.5 hover:bg-slate-100 rounded transition gap-2">
+            <label class="flex items-center gap-2 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${member.checked ? 'checked' : ''} onchange="toggleRecipientCheck(${index})" class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+              <div class="min-w-0">
+                <span class="font-bold text-slate-800 block text-xs truncate">${displayName}</span>
+                <span class="text-[9px] text-slate-500 block truncate">${member.email}</span>
+              </div>
+            </label>
+            <button type="button" onclick="toggleRecipientFavorite(${index})" class="p-1 text-base ${member.favorite ? 'text-amber-500 hover:text-amber-600' : 'text-slate-300 hover:text-slate-400'}" title="${member.favorite ? 'お気に入りから外す' : 'お気に入りに追加'}">
+              ${member.favorite ? '★' : '☆'}
+            </button>
+          </div>
+        `;
+        if (member.favorite) { favoriteContainer.insertAdjacentHTML('beforeend', itemHtml); hasFavorites = true; }
+        else { otherContainer.insertAdjacentHTML('beforeend', itemHtml); hasOthers = true; }
+      });
+      if (!hasFavorites) favoriteContainer.innerHTML = `<p class="text-[10px] text-slate-400 italic py-1">お気に入り宛先はありません。</p>`;
+      if (!hasOthers) otherContainer.innerHTML = `<p class="text-[10px] text-slate-400 italic py-1">その他の連絡先はありません。</p>`;
+    }
+
+    function clearAllRecipientsCheck() {
+      recipientsList.forEach(r => r.checked = false);
+      saveRecipients(); renderRecipients(); triggerAutoSave();
+    }
+    function toggleRecipientCheck(index) {
+      recipientsList[index].checked = !recipientsList[index].checked;
+      saveRecipients(); triggerAutoSave();
+    }
+    function toggleRecipientFavorite(index) {
+      recipientsList[index].favorite = !recipientsList[index].favorite;
+      saveRecipients(); renderRecipients(); triggerAutoSave();
+    }
+    function toggleAccordion(id) {
+      const panel = document.getElementById(id); const arrow = document.getElementById('accordion-arrow');
+      if (!panel) return;
+      if (panel.classList.contains('hidden')) { panel.classList.remove('hidden'); if (arrow) arrow.textContent = '▲'; }
+      else { panel.classList.add('hidden'); if (arrow) arrow.textContent = '▼'; }
+    }
+
+    function addNewOption(key, callback) {
+      const label = { summary: "清掃報告摘要", notes: "清掃特記事項", zone: "清掃場所", desc: "清掃作業内容", notes_const: "工事特記事項", zone_const: "施工場所/箇所", desc_const: "施工（作業）内容" }[key];
+      const newVal = prompt(`追加する新しい「${label}」のテキストを入力してください：\n※「{{物件名}}」「{{号室}}」を入力すると自動で置換されます。`);
+      if (!newVal || newVal.trim() === "") return;
+      const currentOpts = getDropdownOptions(key);
+      if (currentOpts.includes(newVal.trim())) { alert("その項目は既に存在しています。"); return; }
+
+      currentOpts.push(newVal.trim());
+      localStorage.setItem(OPTION_KEYS[key], JSON.stringify(currentOpts));
+
+      if (key === 'summary' || key === 'notes' || key === 'notes_const') {
+        populateMainDropdowns();
+        if (key === 'notes_const') document.getElementById('const-input-notes').value = newVal.trim();
+        else document.getElementById(`input-${key.replace('_const', '')}`).value = newVal.trim();
+        updatePreview();
+      } else {
+        renderPhotoForms();
+        if (callback) callback(newVal.trim());
+      }
+      triggerAutoSave();
+    }
+
+    function removeSelectedOption(key, callback, index = null) {
+      let selectEl = null;
+      if (key === 'summary') selectEl = document.getElementById('input-summary');
+      else if (key === 'notes') selectEl = document.getElementById('input-notes');
+      else if (key === 'notes_const') selectEl = document.getElementById('const-input-notes');
+      else if (index !== null) {
+        if (key.startsWith('zone')) selectEl = document.getElementById(`sel-zone-${index}`);
+        else if (key.startsWith('desc')) selectEl = document.getElementById(`sel-desc-${index}`);
+      }
+
+      if (!selectEl) return;
+      const targetVal = selectEl.value;
+      if (!targetVal) return;
+      if (!confirm(`選択中の項目「${targetVal}」をリストから完全に削除しますか？`)) return;
+
+      let currentOpts = getDropdownOptions(key);
+      currentOpts = currentOpts.filter(opt => opt !== targetVal);
+      if (currentOpts.length === 0) currentOpts = ["未設定"];
+      
+      localStorage.setItem(OPTION_KEYS[key], JSON.stringify(currentOpts));
+
+      if (key === 'summary' || key === 'notes' || key === 'notes_const') {
+        populateMainDropdowns(); updatePreview();
+      } else {
+        const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+        activeItems.forEach(item => {
+          if (key.startsWith('zone') && item.zone === targetVal) item.zone = currentOpts[0];
+          else if (key.startsWith('desc') && item.desc === targetVal) item.desc = currentOpts[0];
+        });
+        renderPhotoForms(); updatePreview();
+        if (callback) callback(currentOpts[0]);
+      }
+      triggerAutoSave();
+    }
+
+    function populateMainDropdowns() {
+      const summaries = getDropdownOptions('summary'); const summarySelect = document.getElementById('input-summary');
+      if (summarySelect) { const prevVal = summarySelect.value; summarySelect.innerHTML = summaries.map(opt => `<option value="${opt}">${opt}</option>`).join(''); summarySelect.value = (prevVal && summaries.includes(prevVal)) ? prevVal : summaries[0]; }
+
+      const notes = getDropdownOptions('notes'); const notesSelect = document.getElementById('input-notes');
+      if (notesSelect) { const prevVal = notesSelect.value; notesSelect.innerHTML = notes.map(opt => `<option value="${opt}">${opt}</option>`).join(''); notesSelect.value = (prevVal && notes.includes(prevVal)) ? prevVal : notes[0]; }
+
+      const notesConst = getDropdownOptions('notes_const'); const notesConstSelect = document.getElementById('const-input-notes');
+      if (notesConstSelect) { const prevVal = notesConstSelect.value; notesConstSelect.innerHTML = notesConst.map(opt => `<option value="${opt}">${opt}</option>`).join(''); notesConstSelect.value = (prevVal && notesConst.includes(prevVal)) ? prevVal : notesConst[0]; }
+    }
+
+    function initConstPhotoItems() {
+      const zoneOpts = getDropdownOptions('zone_const'); const descOpts = getDropdownOptions('desc_const');
+      constPhotoItems = [
+        { status: "施工前", zone: zoneOpts[0] || "廊下", desc: descOpts[0] || "施工前状況です", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工中", zone: zoneOpts[0] || "廊下", desc: descOpts[3] || "状況確認・調査を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工中", zone: zoneOpts[0] || "廊下", desc: descOpts[4] || "既存器具の取り外し・撤去を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工後", zone: zoneOpts[0] || "廊下", desc: descOpts[5] || "新規器具の取り付けを行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工前", zone: zoneOpts[1] || "階段", desc: descOpts[0] || "施工前状況です", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工中", zone: zoneOpts[1] || "階段", desc: descOpts[6] || "水漏れ確認・テスト運転を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工中", zone: zoneOpts[1] || "階段", desc: descOpts[7] || "補修・調整作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "施工後", zone: zoneOpts[1] || "階段", desc: descOpts[2] || "施工後状況です", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' }
+      ];
+      constPhotoItems.forEach(item => { item.photoUrl = createPlaceholderSvg(item.status, item.zone, ""); });
+    }
+
+    function setLayoutPattern4(pattern) { layoutPattern4 = pattern; setLayoutPattern4ButtonStyles(); updatePreview(); triggerAutoSave(); }
+
+    function setLayoutPattern4ButtonStyles() {
+      const btn4 = document.getElementById('btn-layout-cols4'); const btn2 = document.getElementById('btn-layout-cols2');
+      if (!btn4 || !btn2) return;
+      if (layoutPattern4 === 'cols4') {
+        btn4.className = "py-1.5 px-3.5 text-[10px] font-extrabold rounded-md transition-all bg-blue-600 text-white shadow-sm cursor-pointer flex-1 text-center";
+        btn2.className = "py-1.5 px-3.5 text-[10px] font-bold rounded-md transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex-1 text-center";
+      } else {
+        btn4.className = "py-1.5 px-3.5 text-[10px] font-bold rounded-md transition-all text-slate-600 hover:text-slate-800 cursor-pointer flex-1 text-center";
+        btn2.className = "py-1.5 px-3.5 text-[10px] font-extrabold rounded-md transition-all bg-blue-600 text-white shadow-sm cursor-pointer flex-1 text-center";
+      }
+    }
+
+    function updateLayoutPatternSelectorVisibility() {
+      const container = document.getElementById('layout-pattern-container');
+      if (!container) return;
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      if (currentMode === 'construction' && activeItems.length <= 4) { container.classList.remove('hidden'); setLayoutPattern4ButtonStyles(); }
+      else { container.classList.add('hidden'); }
+    }
+
+    function switchAppMode(mode) {
+      currentMode = mode;
+      const tabCleaning = document.getElementById('tab-cleaning'); const tabConst = document.getElementById('tab-construction');
+      const formCleaning = document.getElementById('form-cleaning-area'); const formConst = document.getElementById('form-construction-area');
+      if (mode === 'cleaning') {
+        tabCleaning.className = "flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-blue-600 text-white shadow-sm whitespace-nowrap";
+        tabConst.className = "flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap";
+        formCleaning.classList.remove('hidden'); formConst.classList.add('hidden');
+      } else {
+        tabCleaning.className = "flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700 whitespace-nowrap";
+        tabConst.className = "flex-1 sm:flex-none justify-center flex items-center gap-1 px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition bg-indigo-600 text-white shadow-sm whitespace-nowrap";
+        formCleaning.classList.add('hidden'); formConst.classList.remove('hidden');
+      }
+      renderRecipients(); renderPhotoForms(); updatePreview(); triggerAutoSave();
+    }
+
+    function syncDates(val) { updatePreview(); triggerAutoSave(); }
+    function syncConstDates(val) {
+      const type = document.getElementById('const-date-type').value; const endDateEl = document.getElementById('const-input-end-date');
+      if (type === 'single') endDateEl.value = val;
+      else if (endDateEl.value < val) endDateEl.value = val;
+      updatePreview(); triggerAutoSave();
+    }
+    function syncConstEndDates(val) {
+      const startDate = document.getElementById('const-input-work-date').value;
+      if (val < startDate) document.getElementById('const-input-end-date').value = startDate;
+      updatePreview(); triggerAutoSave();
+    }
+    function toggleConstDateInputs() {
+      const type = document.getElementById('const-date-type').value; const endContainer = document.getElementById('const-end-date-container');
+      const startLabel = document.getElementById('const-start-date-label'); const startDateInput = document.getElementById('const-input-work-date'); const endDateInput = document.getElementById('const-input-end-date');
+      if (type === 'single') { endContainer.classList.add('hidden'); startLabel.textContent = '工事日'; endDateInput.value = startDateInput.value; }
+      else { endContainer.classList.remove('hidden'); startLabel.textContent = '工期開始日'; if (endDateInput.value < startDateInput.value) endDateInput.value = startDateInput.value; }
+      updatePreview(); triggerAutoSave();
+    }
+
+    function renderTemplateButtons() {
+      const grid = document.getElementById('template-buttons-grid');
+      if (!grid) return;
+      grid.innerHTML = "";
+      const all = getAllTemplates();
+      Object.keys(all).forEach(key => {
+        const t = all[key]; const isDefault = DEFAULT_TEMPLATES.hasOwnProperty(key); const isActive = activeTemplateKey === key;
+        const wrapper = document.createElement('div');
+        wrapper.className = "relative group";
+        wrapper.innerHTML = `
+          <button type="button" onclick="loadTemplate('${key}')" class="w-full text-left px-2.5 py-2 rounded-lg border ${isActive ? 'border-blue-600 bg-blue-50/50 text-blue-900 font-semibold ring-2 ring-blue-400/20' : 'border-slate-200 hover:border-blue-400 hover:bg-slate-50 text-slate-700 bg-white'} transition text-xs cursor-pointer">
+            🏢 <span class="font-bold block text-slate-900 truncate">${t.building}</span>
+            <span class="text-[10px] text-slate-500 block truncate">${t.client}</span>
+          </button>
+          ${!isDefault ? `<button type="button" onclick="deleteTemplate('${key}', event)" class="absolute top-1 right-1 p-1 bg-red-50 text-red-500 hover:bg-red-100 rounded border border-red-100 opacity-0 group-hover:opacity-100 transition" title="テンプレートを削除" style="font-size: 8px;">🗑️</button>` : ''}
+        `;
+        grid.appendChild(wrapper);
+      });
+    }
+
+    function deleteTemplate(key, event) {
+      if (event) event.stopPropagation();
+      if (!confirm("追加したこの物件テンプレートを完全に削除しますか？")) return;
+      const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM);
+      if (customRaw) {
+        const customTemplates = JSON.parse(customRaw); delete customTemplates[key];
+        localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customTemplates));
+      }
+      if (activeTemplateKey === key) activeTemplateKey = 'hoshiai';
+      renderTemplateButtons(); loadTemplate(activeTemplateKey); triggerAutoSave();
+    }
+
+    function loadTemplate(key) {
+      const all = getAllTemplates(); const tmpl = all[key];
+      if (!tmpl) return;
+      activeTemplateKey = key;
+      document.getElementById('current-template-building').textContent = tmpl.building;
+      document.getElementById('current-template-client').textContent = tmpl.client;
+
+      const sumOpts = getDropdownOptions('summary');
+      if (tmpl.summary && !sumOpts.includes(tmpl.summary)) { sumOpts.push(tmpl.summary); localStorage.setItem(OPTION_KEYS.summary, JSON.stringify(sumOpts)); populateMainDropdowns(); }
+      document.getElementById('input-summary').value = tmpl.summary || sumOpts[0];
+
+      const notesOpts = getDropdownOptions('notes');
+      if (tmpl.notes && !notesOpts.includes(tmpl.notes)) { notesOpts.push(tmpl.notes); localStorage.setItem(OPTION_KEYS.notes, JSON.stringify(notesOpts)); populateMainDropdowns(); }
+      document.getElementById('input-notes').value = tmpl.notes || notesOpts[0];
+
+      document.getElementById('input-staff').value = tmpl.staff || '宮本';
+      document.getElementById('input-reporter').value = tmpl.reporter || '宮本';
+
+      photoItems = JSON.parse(JSON.stringify(tmpl.items));
+      photoItems.forEach(item => {
+        if (!item.photoUrl) { item.photoUrl = createPlaceholderSvg(item.status, item.zone, ""); item.isPlaceholder = true; item.cropPercent = 0; }
+        else { item.isPlaceholder = false; }
+        if (!item.originalPhotoUrl) item.originalPhotoUrl = item.photoUrl;
+        item.cropPercent = 0;
+        if (item.isVertical === undefined) item.isVertical = false;
+        if (item.pageBreakBefore === undefined) item.pageBreakBefore = false;
+      });
+      renderTemplateButtons(); renderPhotoForms(); updatePreview(); setTimeout(autoFitPreview, 150); triggerAutoSave();
+    }
+
+    function openAddTemplateModal() { document.getElementById('add-template-modal').classList.remove('hidden'); }
+    function closeAddTemplateModal() { document.getElementById('add-template-modal').classList.add('hidden'); document.getElementById('add-template-form').reset(); }
+
+    function handleSaveNewTemplate(event) {
+      event.preventDefault();
+      const building = document.getElementById('modal-building').value.trim(); const client = document.getElementById('modal-client').value.trim();
+      const staff = document.getElementById('modal-staff').value.trim() || '宮本'; const reporter = document.getElementById('modal-reporter').value.trim() || '宮本';
+      const summary = getDropdownOptions('summary')[0] || '定期清掃'; const notes = getDropdownOptions('notes')[0] || '{{物件名}}の定期清掃作業は問題なく完了しております。';
+      if (!building || !client) return;
+      const key = 'custom_' + Date.now();
+      const defaultItems = [
+        { status: "作業前", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業後", zone: "共用部", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業前", zone: "廊下", desc: "モップ掛けを行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業後", zone: "廊下", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業前", zone: "階段", desc: "手摺の清拭を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業後", zone: "階段", desc: "床面の清掃を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業前", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' },
+        { status: "作業後", zone: "物件周辺", desc: "落ち葉の除去作業を行っています", photoUrl: "", originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' }
+      ];
+      const newTemplate = { building, client, staff, reporter, summary, notes, items: defaultItems };
+      const customRaw = localStorage.getItem(STORAGE_KEY_CUSTOM); const customTemplates = customRaw ? JSON.parse(customRaw) : {};
+      customTemplates[key] = newTemplate; localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(customTemplates));
+      closeAddTemplateModal(); renderTemplateButtons(); loadTemplate(key); triggerAutoSave();
+    }
+
+    function cropImage(originalBase64, callback) {
+      if (!originalBase64 || originalBase64.startsWith('data:image/svg+xml')) return callback(originalBase64);
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 395; 
+        const ctx = canvas.getContext('2d'); ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 640, 395);
+        const imgRatio = img.width / img.height; const targetRatio = 640 / 395;
+        let drawW, drawH, drawX, drawY;
+        if (imgRatio > targetRatio) { drawW = 640; drawH = 640 / imgRatio; drawX = 0; drawY = (395 - drawH) / 2; }
+        else { drawH = 395; drawW = 395 * imgRatio; drawX = (640 - drawW) / 2; drawY = 0; }
+        ctx.drawImage(img, 0, 0, img.width, img.height, drawX, drawY, drawW, drawH);
+        callback(canvas.toDataURL('image/jpeg', 0.88));
+      };
+      img.src = originalBase64;
+    }
+
+    function processAndCompressImagePromise(file) { return new Promise((resolve) => { processAndCompressImage(file, function(res) { resolve(res); }); }); }
+
+    function removePhotoItem(index) {
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      if (activeItems.length <= 1) { alert("これ以上項目を削除できません。最低1つの項目が必要です。"); return; }
+      if (!confirm(`写真項目 ${index + 1} を本当に削除しますか？`)) return;
+      if (currentMode === 'cleaning') photoItems.splice(index, 1); else constPhotoItems.splice(index, 1);
+      renderPhotoForms(); updatePreview(); triggerAutoSave();
+    }
+
+    function moveItem(index, direction) {
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= activeItems.length) return;
+      const temp = activeItems[index]; activeItems[index] = activeItems[targetIndex]; activeItems[targetIndex] = temp;
+      renderPhotoForms(); updatePreview(); triggerAutoSave();
+    }
+
+    function cropImagePromise(originalBase64) { return new Promise((resolve) => { cropImage(originalBase64, function(res) { resolve(res); }); }); }
+
+    function analyzeImageExifPromise(file) {
+      return new Promise((resolve) => {
+        if (!window.EXIF) { resolve(false); return; }
+        EXIF.getData(file, function() {
+          const dateTime = EXIF.getTag(this, "DateTimeOriginal") || EXIF.getTag(this, "DateTime");
+          if (dateTime) { const parts = dateTime.split(' '); if (parts && parts[0]) { resolve(parts[0].replace(/:/g, '-')); return; } }
+          resolve(false);
+        });
+      });
+    }
+
+    function renderPhotoForms() {
+      const container = document.getElementById('photo-items-container'); if (!container) return; container.innerHTML = "";
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      const keySuffix = (currentMode === 'cleaning') ? '' : '_const';
+      const zoneOpts = getDropdownOptions('zone' + keySuffix); const descOpts = getDropdownOptions('desc' + keySuffix);
+
+      activeItems.forEach((item, index) => {
+        if (item.zone && !zoneOpts.includes(item.zone)) { zoneOpts.push(item.zone); localStorage.setItem(OPTION_KEYS['zone' + keySuffix], JSON.stringify(zoneOpts)); }
+        if (item.desc && !descOpts.includes(item.desc)) { descOpts.push(item.desc); localStorage.setItem(OPTION_KEYS['desc' + keySuffix], JSON.stringify(descOpts)); }
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = "bg-slate-50 p-3 rounded-lg border border-slate-200 relative group hover:border-slate-300 transition shadow-xs";
+        const currentCustomDesc = item.customDesc || "";
+
+        const pageBreakHtml = (index > 0) ? `
+          <div class="mt-2 flex items-center justify-between border-t border-slate-200 pt-2">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" ${item.pageBreakBefore ? 'checked' : ''} onchange="updateItemData(${index}, 'pageBreakBefore', this.checked)" class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500">
+              <span class="text-[10px] font-bold text-slate-500 flex items-center gap-1">📄 この写真の前で強制改ページ（2ページ目以降へ送る）</span>
+            </label>
+            ${item.pageBreakBefore ? '<span class="text-[9px] bg-indigo-100 text-indigo-800 border border-indigo-200 px-1 py-0.5 rounded font-extrabold animate-pulse">📄 ページ開始位置</span>' : ''}
+          </div>
+        ` : '';
+
+        const layoutSelectHtml = (currentMode === 'construction' && (index === 0 || item.pageBreakBefore)) ? `
+          <div class="mt-2 bg-indigo-50/50 p-2.5 rounded border border-indigo-100">
+            <label class="block text-[10px] font-extrabold text-indigo-900 mb-1.5 flex items-center gap-1"><span>📄 このページのレイアウト設定 (写真4枚以下の時)</span></label>
+            <div class="grid grid-cols-2 gap-1 bg-white p-0.5 rounded-md border border-slate-200 shadow-sm">
+              <button type="button" onclick="updateItemData(${index}, 'pageLayout', 'cols4')" class="py-1.5 px-2 text-[10px] ${item.pageLayout === 'cols4' ? 'font-extrabold bg-indigo-600 text-white shadow-sm' : 'font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50'} rounded transition-all text-center">📋 縦画像 (1行4列)</button>
+              <button type="button" onclick="updateItemData(${index}, 'pageLayout', 'cols2')" class="py-1.5 px-2 text-[10px] ${(item.pageLayout === 'cols2' || !item.pageLayout) ? 'font-extrabold bg-indigo-600 text-white shadow-sm' : 'font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-50'} rounded transition-all text-center">🖼️ 横画像 (2行2列)</button>
+            </div>
+          </div>
+        ` : '';
+
+        itemDiv.innerHTML = `
+          <div class="absolute right-2 top-2 flex items-center gap-1">
+            <button type="button" onclick="moveItem(${index}, -1)" class="p-1 text-slate-400 hover:text-slate-700 bg-white border border-slate-200 rounded text-[10px]" title="上に移動">↑</button>
+            <button type="button" onclick="moveItem(${index}, 1)" class="p-1 text-slate-400 hover:text-slate-700 bg-white border border-slate-200 rounded text-[10px]" title="下に移動">↓</button>
+            <button type="button" onclick="removePhotoItem(${index})" class="p-1 text-red-500 hover:text-red-700 bg-white border border-red-200 rounded ml-1 text-[10px]" title="削除">✕</button>
+          </div>
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="text-[10px] font-bold text-slate-500 bg-slate-200 w-4 h-4 rounded-full flex items-center justify-center">${index + 1}</span>
+            <span class="text-[10px] font-bold text-slate-700">実績・箇所情報</span>
+            ${index === 0 ? '<span class="text-[9px] bg-amber-100 text-amber-800 px-1 py-0.5 rounded font-bold">⭐ この場所が全スロットに適用されます</span>' : ''}
+          </div>
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-3 items-start">
+            <div class="md:col-span-4 space-y-1.5 w-full">
+              <div class="w-full h-24 md:h-16 rounded bg-slate-200 border border-slate-300 overflow-hidden relative flex items-center justify-center" id="form-img-container-${index}">
+                <img src="${item.photoUrl || item.originalPhotoUrl}" class="w-full h-full object-contain bg-[#f1f5f9]" id="form-img-prev-${index}">
+              </div>
+              <label class="block w-full">
+                <span class="sr-only">写真を選択</span>
+                <!-- カメラを直接起動する属性 (capture="environment") は、PCブラウザ等でファイル選択を制限することがあるため、通常の複数ファイル選択時は入れず、要望があれば追加可能 -->
+                <input type="file" accept="image/*" onchange="handleImageUpload(event, ${index})" class="block w-full text-[9px] text-slate-500 file:mr-1 file:py-0.5 file:px-1.5 file:rounded file:border-0 file:text-[9px] file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+              </label>
+              ${currentMode === 'construction' ? `
+              <button type="button" onclick="openDrawStampModal(${index})" class="text-[10px] md:text-[9px] bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold px-1.5 py-1 md:py-0.5 rounded transition mt-1 block text-center w-full shadow-sm cursor-pointer">🎨 描き込み編集</button>
+              ` : ''}
+            </div>
+            <div class="md:col-span-8 space-y-1.5 w-full">
+              <div class="flex flex-col sm:flex-row gap-2 w-full">
+                <div class="w-full sm:w-1/2">
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">状況ステータス</label>
+                  <select onchange="updateItemData(${index}, 'status', this.value)" class="w-full text-[10px] border border-slate-300 rounded p-1.5 md:p-1 focus:ring-1 focus:ring-blue-500 outline-none font-bold bg-white">
+                    ${(currentMode === 'cleaning') ? `<option value="作業前" ${item.status === "作業前" ? "selected" : ""}>作業前</option><option value="作業中" ${item.status === "作業中" ? "selected" : ""}>作業中</option><option value="作業後" ${item.status === "作業後" ? "selected" : ""}>作業後</option>` : `<option value="施工前" ${item.status === "施工前" ? "selected" : ""}>施工前</option><option value="施工中" ${item.status === "施工中" ? "selected" : ""}>施工中</option><option value="施工後" ${item.status === "施工後" ? "selected" : ""}>施工後</option>`}
+                  </select>
+                </div>
+                <div class="w-full sm:w-1/2">
+                  <label class="block text-[9px] font-bold text-slate-500 mb-0.5">場所 / 工事箇所</label>
+                  <div class="flex gap-0.5 w-full">
+                    <select id="sel-zone-${index}" onchange="updateItemData(${index}, 'zone', this.value)" class="flex-1 text-[10px] border border-slate-300 rounded p-1.5 md:p-1 pr-8 outline-none focus:ring-1 focus:ring-blue-500 bg-white min-w-0 font-bold truncate">
+                      ${zoneOpts.map(z => `<option value="${z}" ${item.zone === z ? 'selected' : ''}>${z}</option>`).join('')}
+                    </select>
+                    <button type="button" onclick="addNewOption('zone${keySuffix}', (newVal) => { document.getElementById('sel-zone-${index}').value = newVal; updateItemData(${index}, 'zone', newVal); })" class="bg-slate-200 hover:bg-slate-300 px-2 md:px-1 rounded text-[10px] md:text-[9px]">➕</button>
+                    <button type="button" onclick="removeSelectedOption('zone${keySuffix}', (newVal) => { document.getElementById('sel-zone-${index}').value = newVal; updateItemData(${index}, 'zone', newVal); }, ${index})" class="bg-red-100 hover:bg-red-200 px-2 md:px-1 rounded text-[10px] md:text-[9px] text-red-700">🗑️</button>
+                  </div>
+                </div>
+              </div>
+              <div class="w-full">
+                <label class="block text-[9px] font-bold text-slate-500 mb-0.5">作業・施工内容</label>
+                <div class="flex flex-col sm:flex-row gap-1 items-start sm:items-center w-full">
+                  <select id="sel-desc-${index}" onchange="handleDescSelectChange(${index}, this.value)" class="w-full sm:w-[35%] text-[10px] border border-slate-300 rounded p-1.5 md:p-1 pr-8 outline-none focus:ring-1 focus:ring-blue-500 bg-white min-w-0 font-bold truncate">
+                    ${descOpts.map(dc => `<option value="${dc}" ${item.desc === dc ? 'selected' : ''}>${dc}</option>`).join('')}
+                  </select>
+                  <div class="flex gap-1 w-full sm:flex-1">
+                    <input type="text" id="input-desc-${index}" value="${currentCustomDesc}" oninput="handleDescInputChange(${index}, this.value)" class="flex-1 text-[10px] border border-slate-300 rounded p-1.5 md:p-1 outline-none focus:ring-1 focus:ring-blue-500 font-semibold min-w-0" placeholder="直接入力も可能です">
+                    <button type="button" onclick="addNewOption('desc${keySuffix}', (newVal) => { handleDescAdded(${index}, newVal); })" class="bg-slate-200 hover:bg-slate-300 px-2 md:px-1 rounded text-[10px] md:text-[9px] shrink-0">➕</button>
+                    <button type="button" onclick="removeSelectedOption('desc${keySuffix}', (newVal) => { document.getElementById('sel-desc-${index}').value = newVal; updateItemData(${index}, 'desc', newVal); }, ${index})" class="bg-red-100 hover:bg-red-200 px-2.5 md:px-1.5 py-1 rounded text-[10px] md:text-[9px] text-red-700 shrink-0">🗑️</button>
+                  </div>
+                </div>
+              </div>
+              ${pageBreakHtml}
+              ${layoutSelectHtml}
+            </div>
+          </div>
+        `;
+        container.appendChild(itemDiv); setThumbnailStyle(index, item.isVertical);
+      });
+      updateLayoutPatternSelectorVisibility();
+    }
+
+    function setThumbnailStyle(index, isVertical) {
+      const img = document.getElementById(`form-img-prev-${index}`); if (!img) return;
+      img.style.objectFit = 'contain'; img.style.backgroundColor = '#f1f5f9'; img.style.objectPosition = 'center center';
+    }
+
+    function handleDescSelectChange(index, val) { 
+      updateItemData(index, 'desc', val); updateItemData(index, 'customDesc', ''); 
+      const inputEl = document.getElementById(`input-desc-${index}`); if (inputEl) inputEl.value = '';
+    }
+
+    function handleDescInputChange(index, val) { updateItemData(index, 'customDesc', val); }
+    
+    function handleDescAdded(index, newVal) {
+      const selectEl = document.getElementById(`sel-desc-${index}`); if (selectEl) selectEl.value = newVal;
+      updateItemData(index, 'desc', newVal); updateItemData(index, 'customDesc', ''); 
+      const inputEl = document.getElementById(`input-desc-${index}`); if (inputEl) inputEl.value = '';
+    }
+
+    function updateItemData(index, field, value) {
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      activeItems[index][field] = value;
+      if (index === 0 && field === 'zone') {
+        for (let i = 1; i < activeItems.length; i++) { activeItems[i].zone = value; }
+        renderPhotoForms();
+      } else if (field === 'pageBreakBefore' || field === 'pageLayout') {
+        renderPhotoForms();
+      }
+      updatePreview(); triggerAutoSave();
+    }
+
+    function handleImageUpload(event, index) {
+      const file = event.target.files[0]; if (!file) return;
+      analyzeImageExif(file);
+      processAndCompressImage(file, function(compressedBase64) {
+        const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+        const imgObj = new Image();
+        imgObj.onload = function() {
+          const isVert = imgObj.width <= imgObj.height;
+          activeItems[index].originalPhotoUrl = compressedBase64;
+          activeItems[index].isVertical = isVert; activeItems[index].cropPercent = 0; activeItems[index].isPlaceholder = false;
+          cropImage(compressedBase64, function(croppedBase64) {
+            activeItems[index].photoUrl = croppedBase64;
+            renderPhotoForms(); updatePreview(); triggerAutoSave();
+          });
+        };
+        imgObj.src = compressedBase64;
+      });
+    }
+
+    function initDropZone() {
+      const dropZone = document.getElementById('drop-zone'); if (!dropZone) return;
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('bg-indigo-50', 'border-indigo-400'); dropZone.classList.remove('bg-slate-50', 'border-slate-300'); });
+      dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.classList.remove('bg-indigo-50', 'border-indigo-400'); dropZone.classList.add('bg-slate-50', 'border-slate-300'); });
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault(); dropZone.classList.remove('bg-indigo-50', 'border-indigo-400'); dropZone.classList.add('bg-slate-50', 'border-slate-300');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleMultipleImagesUpload({ target: { files: e.dataTransfer.files } }, false);
+      });
+    }
+
+    async function handleMultipleImagesUpload(event, forceAppend = false) {
+      let files = Array.from(event.target.files); if (files.length === 0) return;
+      showAutoSaveIndicator("📸 複数写真の一括読み込みを開始します...", false);
+      files.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      const keySuffix = (currentMode === 'cleaning') ? '' : '_const';
+      const zoneOpts = getDropdownOptions('zone' + keySuffix); const descOpts = getDropdownOptions('desc' + keySuffix);
+      const defStatus = (currentMode === 'cleaning') ? '作業前' : '施工前';
+      let exifDateDetected = false;
+
+      for (const file of files) {
+        if (!exifDateDetected) {
+          const detectedDate = await analyzeImageExifPromise(file);
+          if (detectedDate) {
+            exifDateDetected = true;
+            if (currentMode === 'cleaning') { document.getElementById('input-work-date').value = detectedDate; syncDates(detectedDate); }
+            else { document.getElementById('const-input-work-date').value = detectedDate; syncConstDates(detectedDate); }
+            showAutoSaveIndicator(`📅 写真から撮影日 (${detectedDate}) を検出して適用しました`, true);
+          }
+        }
+        const compressedBase64 = await processAndCompressImagePromise(file);
+        const finalZone = activeItems[0]?.zone || (zoneOpts[0] || "共用部");
+        const isVert = await new Promise((resolve) => { const imgObj = new Image(); imgObj.onload = function() { resolve(imgObj.width <= imgObj.height); }; imgObj.src = compressedBase64; });
+        const croppedBase64 = await cropImagePromise(compressedBase64);
+
+        let targetIndex = -1;
+        if (!forceAppend) { for (let i = 0; i < activeItems.length; i++) { if (activeItems[i].isPlaceholder) { targetIndex = i; break; } } }
+
+        if (targetIndex !== -1) {
+          activeItems[targetIndex].originalPhotoUrl = compressedBase64; activeItems[targetIndex].photoUrl = croppedBase64;
+          activeItems[targetIndex].isVertical = isVert; activeItems[targetIndex].cropPercent = 0;
+          activeItems[targetIndex].zone = finalZone; activeItems[targetIndex].status = defStatus; activeItems[targetIndex].isPlaceholder = false;
+        } else {
+          activeItems.push({ status: defStatus, zone: finalZone, desc: descOpts[0] || "作業を実施しています", photoUrl: croppedBase64, originalPhotoUrl: compressedBase64, cropPercent: 0, isVertical: isVert, isPlaceholder: false, pageBreakBefore: false, pageLayout: 'cols2' });
+        }
+      }
+      if (event.target && event.target.value) event.target.value = '';
+      renderPhotoForms(); updatePreview(); triggerAutoSave();
+      showAutoSaveIndicator("📸 複数写真の一括登録が完了しました！", true);
+    }
+
+    function processAndCompressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas'); let width = img.width, height = img.height; const max_size = 640;
+          if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } }
+          else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+          canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleConstNotesSelectChange(val) {
+      const customEl = document.getElementById('const-input-notes-custom'); if (customEl) customEl.value = '';
+      updatePreview(); triggerAutoSave();
+    }
+
+    function analyzeImageExif(file, onDateFoundCallback) {
+      if (!window.EXIF) return;
+      EXIF.getData(file, function() {
+        const dateTime = EXIF.getTag(this, "DateTimeOriginal") || EXIF.getTag(this, "DateTime");
+        if (dateTime) {
+          const parts = dateTime.split(' ');
+          if (parts && parts[0]) {
+            const dateStr = parts[0].replace(/:/g, '-');
+            if (currentMode === 'cleaning') { document.getElementById('input-work-date').value = dateStr; syncDates(dateStr); }
+            else { document.getElementById('const-input-work-date').value = dateStr; syncConstDates(dateStr); }
+            showAutoSaveIndicator(`📅 写真から撮影日 (${dateStr}) を検出しました`, true);
+            if (onDateFoundCallback) onDateFoundCallback(true);
+            return;
+          }
+        }
+        if (onDateFoundCallback) onDateFoundCallback(false);
+      });
+    }
+
+    function clearAllPhotos() {
+      if (!confirm("現在の写真をすべて消去し、初期状態（空枠）に戻しますか？\n※この操作は取り消せません。")) return;
+      if (currentMode === 'cleaning') {
+        const keySuffix = ''; const zoneOpts = getDropdownOptions('zone' + keySuffix); const descOpts = getDropdownOptions('desc' + keySuffix);
+        const defStatus = '作業前'; photoItems = [];
+        for (let i = 0; i < 8; i++) {
+           photoItems.push({ status: defStatus, zone: zoneOpts[0] || "共用部", desc: descOpts[0] || "作業を実施しています", photoUrl: createPlaceholderSvg(defStatus, zoneOpts[0] || "共用部", ""), originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' });
+        }
+      } else { initConstPhotoItems(); }
+      renderPhotoForms(); updatePreview(); triggerAutoSave(); showAutoSaveIndicator("🧹 写真データをすべてクリアしました", true);
+    }
+
+    function addPhotoItem() {
+      const keySuffix = (currentMode === 'cleaning') ? '' : '_const';
+      const zoneOpts = getDropdownOptions('zone' + keySuffix); const descOpts = getDropdownOptions('desc' + keySuffix);
+      const defStatus = (currentMode === 'cleaning') ? '作業前' : '施工前';
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      const initialZone = activeItems[0]?.zone || zoneOpts[0] || "共用部";
+      const newItem = { status: defStatus, zone: initialZone, desc: descOpts[0] || "作業を実施しています", photoUrl: createPlaceholderSvg(defStatus, initialZone, ""), originalPhotoUrl: "", cropPercent: 0, isVertical: false, isPlaceholder: true, pageBreakBefore: false, pageLayout: 'cols2' };
+      activeItems.push(newItem); renderPhotoForms(); updatePreview(); triggerAutoSave();
+    }
+
+    function autoFitPreview() {
+      const wrapper = document.getElementById('preview-wrapper'); const printPages = document.querySelectorAll('#preview-wrapper .print-page');
+      if (!wrapper || printPages.length === 0) return;
+      const parentWidth = wrapper.clientWidth; const baseWidth = 1040, baseHeight = 735;
+      let scale = parentWidth / baseWidth; if (scale > 1.05) scale = 1.05;
+      printPages.forEach((page, i) => {
+        page.style.transform = `scale(${scale})`; page.style.top = `${baseHeight * scale * i}px`;
+        const leftoverWidth = parentWidth - (baseWidth * scale); page.style.left = leftoverWidth > 0 ? `${leftoverWidth / 2}px` : `0px`;
+      });
+      wrapper.style.height = `${baseHeight * scale * printPages.length}px`; currentZoom = scale;
+    }
+
+    function triggerAutoFit() { autoFitPreview(); }
+
+    function applyTemplateInterpolation(text, building, room, date) {
+      if (!text) return ""; return text.replace(/\{\{物件名\}\}/g, building).replace(/\{\{号室\}\}/g, room ? room : "").replace(/\{\{作業日\}\}/g, date ? date : "");
+    }
+
+    function formatJapaneseDate(dateStr) {
+      if (!dateStr) return ''; const parts = dateStr.split('-'); if (parts.length !== 3) return dateStr; return `${parts[0]}年${parts[1]}月${parts[2]}日`;
+    }
+
+    function generateManagementCode(building, summary, dateStr, isConst = false) {
+      const buildingCodes = { '星合ビル': 'HOSHIAI', '弐番館板宿': 'NIBAN', 'ライブオーク名谷町': 'LIVEOAK', 'APARTMENTストーンエイジ': 'STONEAGE', '濱田ビル': 'HAMADA', 'ANCREST KOBE': 'ANCREST', 'リノスタイル江井島': 'RENOSTYLE', 'シャーメゾンプレミアム離宮道': 'SHAMAISON', 'K・Mビル': 'KMBILL', 'SumaLoft': 'SUMALOFT', 'カーサ・デラルベーロ 神戸': 'CASADEL', 'グリーンパレス': 'GREENPALACE', 'サンセジュール': 'SAINTHEURE', 'シャーメゾン須磨水族園前': 'SUMAAQUARIUM', 'シャトー正城': 'CHATEAU', 'ラール山下': 'RAHR' };
+      const summaryCodes = { '定期清掃': 'TEIKI', '庭木剪定': 'SENTEI', '床清掃': 'YUKA', '室内設備補修工事': 'NAISOU', '水漏れ修繕工事': 'MIZUMORI', '換気扇・電気工事': 'DENKI', '建具・内装補修工事': 'TATEGU', '共用部修繕工事': 'KYOYOU', '屋外・その他工事': 'OKUGAI' };
+      const bCode = buildingCodes[building] || 'CUSTOM'; const sCode = isConst ? 'CONST' : (summaryCodes[summary] || 'ETC'); const dCode = dateStr ? dateStr.replace(/-/g, '') : 'YYYYMMDD';
+      return `[${bCode}-${sCode}-${dCode}]`;
+    }
+
+    function showVisualInputError(elementId, parentBoxId = null) {
+      const el = document.getElementById(elementId); if (!el) return;
+      el.classList.add('input-error-shake'); (parentBoxId ? document.getElementById(parentBoxId) : el).scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus();
+      setTimeout(() => el.classList.remove('input-error-shake'), 2500);
+    }
+
+    function renderReportToContainer(containerElement, isForPDF = false) {
+      let titleText = "作 業 報 告 書", titleTag = "定期清掃"; let client = "", building = "", roomVal = "", summary = "", notes = "";
+      let workDateTimeText = "", reportDateText = "", staff = "", reporter = ""; const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+
+      if (currentMode === 'cleaning') {
+        const currentTmpl = getAllTemplates()[activeTemplateKey] || DEFAULT_TEMPLATES.hoshiai;
+        titleText = "作 業 報 告 書"; titleTag = "定期清掃"; building = currentTmpl.building; client = currentTmpl.client;
+        summary = document.getElementById('input-summary') ? document.getElementById('input-summary').value : '定期清掃';
+        const rawNotes = document.getElementById('input-notes') ? document.getElementById('input-notes').value : '問題なく作業完了しております。';
+        const workDateVal = document.getElementById('input-work-date').value; const formattedWorkDate = formatJapaneseDate(workDateVal);
+        const startTime = document.getElementById('input-start-time').value || '08:00'; const endTime = document.getElementById('input-end-time').value || '09:30';
+        workDateTimeText = `${formattedWorkDate} ${startTime} ~ ${endTime}`; reportDateText = formatJapaneseDate(document.getElementById('input-report-date').value);
+        notes = applyTemplateInterpolation(rawNotes, building, "", formattedWorkDate); staff = document.getElementById('input-staff').value || '担当者'; reporter = document.getElementById('input-reporter').value || '報告者';
+      } else {
+        titleText = "工 事 報 告 書"; titleTag = "工事修繕"; building = document.getElementById('const-input-location').value || '未設定場所'; roomVal = document.getElementById('const-input-room').value || '';
+        const noteSelectEl = document.getElementById('const-input-notes'); const noteCustomEl = document.getElementById('const-input-notes-custom');
+        const rawNotes = (noteCustomEl && noteCustomEl.value.trim() !== '') ? noteCustomEl.value.trim() : (noteSelectEl ? noteSelectEl.value : '工事は完了いたしました。');
+        const workDateVal = document.getElementById('const-input-work-date').value; const formattedWorkDate = formatJapaneseDate(workDateVal);
+        if (document.getElementById('const-date-type').value === 'single') { workDateTimeText = formattedWorkDate; }
+        else { workDateTimeText = `${formattedWorkDate} ~ ${formatJapaneseDate(document.getElementById('const-input-end-date').value)}`; }
+        reportDateText = formatJapaneseDate(document.getElementById('const-input-report-date').value);
+        notes = applyTemplateInterpolation(rawNotes, building, roomVal, formattedWorkDate); reporter = document.getElementById('const-input-reporter').value;
+      }
+
+      containerElement.innerHTML = ""; const pages = []; let currentPageItems = [];
+      activeItems.forEach((item, index) => {
+        if (currentPageItems.length > 0 && (item.pageBreakBefore || currentPageItems.length >= 8)) { pages.push(currentPageItems); currentPageItems = []; }
+        currentPageItems.push({ ...item, globalIndex: index });
+      });
+      if (currentPageItems.length > 0) pages.push(currentPageItems);
+      const pageCount = Math.max(1, pages.length);
+
+      for (let p = 0; p < pageCount; p++) {
+        const pageDiv = document.createElement('div'); pageDiv.className = "print-page shadow-xl bg-white origin-top-left absolute";
+        pageDiv.style.width = "1040px"; pageDiv.style.height = "735px"; pageDiv.style.padding = "30px 32px"; pageDiv.style.boxSizing = "border-box";
+
+        const pageItems = pages[p] || []; const layoutPattern = pageItems[0]?.pageLayout || 'cols2'; const pageItemsCount = pageItems.length;
+        let gridColsClass = "grid-cols-4"; let slotHeight = "185px"; let isLayoutOptimized = false;
+        if (currentMode === 'construction' && pageItemsCount <= 4) {
+          isLayoutOptimized = true;
+          if (layoutPattern === 'cols2') { gridColsClass = "grid-cols-2"; slotHeight = (pageItemsCount <= 2) ? "320px" : "220px"; }
+          else { gridColsClass = "grid-cols-4"; slotHeight = "410px"; }
+        } else { gridColsClass = "grid-cols-4"; slotHeight = "185px"; }
+
+        let slotsHtml = "";
+        for (let i = 0; i < pageItems.length; i++) {
+          const item = pageItems[i];
+          if (item) {
+            let statusLabel = (currentMode === 'cleaning') ? "作業前" : "施工前"; let statusHex = "#db2777"; let borderHex = "#fbcfe8"; 
+            if (item.status === "作業中" || item.status === "施工中") { statusLabel = (currentMode === 'cleaning') ? "作業中" : "施工中"; statusHex = "#d97706"; borderHex = "#fde68a"; }
+            else if (item.status === "作業後" || item.status === "施工後") { statusLabel = (currentMode === 'cleaning') ? "作業後" : "施工後"; statusHex = "#059669"; borderHex = "#a7f3d0"; }
+
+            const displayDescText = item.customDesc ? item.customDesc : (item.desc || '作業を実施しています');
+            let imgSrc = (isLayoutOptimized && !item.isPlaceholder && item.originalPhotoUrl) ? item.originalPhotoUrl : item.photoUrl;
+
+            const descLen = displayDescText.length; let descClass = "text-[10px] leading-tight";
+            if (descLen > 22) descClass = "text-[9px] leading-tight"; if (descLen > 35) descClass = "text-[8px] leading-tight"; if (descLen > 50) descClass = "text-[7px] leading-none";
+
+            slotsHtml += `
+              <div class="border border-slate-300 rounded overflow-hidden bg-white flex flex-col box-border" style="height: ${slotHeight};">
+                <div class="text-[10px] font-bold text-center py-1 border-b" style="color: ${statusHex}; border-color: ${borderHex}; background-color: white;">● ${statusLabel}</div>
+                <div class="flex-1 bg-slate-50 relative w-full h-full"><img src="${imgSrc}" class="absolute inset-0 w-full h-full object-contain block"></div>
+                <div class="border-t border-b border-slate-300 bg-slate-50 text-slate-700 text-[10px] font-bold text-center py-1 break-all w-full">${item.zone || '共用部'}</div>
+                <div class="bg-white p-2 h-[34px] overflow-hidden flex items-center"><div class="${descClass} font-bold text-slate-800 text-left w-full break-all">${displayDescText}</div></div>
+              </div>
+            `;
+          }
+        }
+
+        let leftTableHtml = "", rightTableHtml = "";
+        if (currentMode === 'cleaning') {
+          leftTableHtml = `
+            <div class="flex flex-col gap-2">
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">お名前 / 宛先</span><span class="text-sm font-bold text-slate-900 break-all w-full">${client}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">物件名称</span><span class="text-[15px] font-bold text-slate-900 break-all w-full">${building}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">報告書摘要</span><span class="text-xs font-bold text-slate-700 break-all w-full">${summary}</span></div>
+            </div>`;
+          rightTableHtml = `
+            <div class="flex flex-col gap-2">
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-20 text-xs font-bold text-slate-500 flex-shrink-0">作業日時</span><span class="text-xs font-bold text-slate-900 break-all w-full">${workDateTimeText}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-20 text-xs font-bold text-slate-500 flex-shrink-0">作業担当</span><span class="text-[13px] font-bold text-slate-900 break-all w-full">${staff}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-20 text-xs font-bold text-slate-500 flex-shrink-0">報告者</span><span class="text-[13px] font-bold text-slate-900 break-all w-full">${reporter}</span></div>
+            </div>`;
+        } else {
+          const constTitle = document.getElementById('const-input-building').value || '未設定';
+          const dispReporter = reporter ? `<span class="text-slate-900 font-bold">${reporter}</span>` : `<span class="text-red-500 font-bold bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">未選択</span>`;
+          const dateLabel = (document.getElementById('const-date-type').value === 'single') ? '工事日' : '施工期間(工期)';
+          const dispRoom = roomVal ? `<span class="text-slate-900 font-bold">${roomVal}</span>` : `<span class="text-slate-400 font-normal">-</span>`;
+          leftTableHtml = `
+            <div class="flex flex-col gap-2">
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">工事名称</span><span class="text-sm font-bold text-slate-900 break-all w-full">${constTitle}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">施工場所</span><span class="text-sm font-bold text-slate-900 break-all w-full">${building}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-28 text-xs font-bold text-slate-500 flex-shrink-0">号室</span><span class="text-base font-bold text-slate-900 break-all w-full">${dispRoom}</span></div>
+            </div>`;
+          rightTableHtml = `
+            <div class="flex flex-col gap-2">
+              <div class="flex items-end border-b border-slate-300 pb-1"><span class="w-24 text-xs font-bold text-slate-500 flex-shrink-0">${dateLabel}</span><span class="text-xs font-bold text-slate-900 break-all w-full">${workDateTimeText}</span></div>
+              <div class="flex items-end border-b border-slate-300 pb-1 mt-[26px]"><span class="w-24 text-xs font-bold text-slate-500 flex-shrink-0">報告者</span><span class="text-[13px] break-all w-full">${dispReporter}</span></div>
+            </div>`;
+        }
+
+        const notesLen = notes.length; let notesClass = "text-xs leading-relaxed";
+        if (notesLen > 70) notesClass = "text-[11px] leading-relaxed"; if (notesLen > 130) notesClass = "text-[10px] leading-normal"; if (notesLen > 200) notesClass = "text-[9px] leading-tight";
+
+        const bottomHtml = `
+          <div class="mt-auto pt-2 border-t border-slate-300 w-full">
+            <div class="bg-slate-50 border border-slate-300 rounded p-2.5">
+              <div class="text-[10px] font-bold text-slate-500 mb-1">【ご報告事項 / 特記事項】</div>
+              <div class="${notesClass} font-bold text-slate-900 whitespace-pre-wrap break-words">${notes}</div>
+            </div>
+            <div class="flex justify-between mt-2 text-[9px] text-slate-400"><span>※本報告書は実施時の状況を撮影したものです。</span><span></span></div>
+          </div>`;
+
+        pageDiv.innerHTML = `
+          <div class="flex flex-col h-full w-full">
+            <div class="flex justify-between items-end border-b-2 border-slate-800 pb-1 mb-4">
+              <div><span class="text-2xl font-bold text-slate-900 mr-3">${titleText}</span><span class="text-[11px] border border-slate-400 px-2 py-0.5 rounded">${titleTag}</span></div>
+              <div class="text-xs font-bold text-slate-700 pb-0.5">報告日: <span class="border-b border-slate-500 px-1 mr-3">${reportDateText}</span><span class="border border-slate-400 text-[10px] px-1.5 py-0.5 rounded">${p + 1} / ${pageCount} 頁</span></div>
+            </div>
+            <div class="grid grid-cols-12 gap-6 mb-4"><div class="col-span-7 pr-4">${leftTableHtml}</div><div class="col-span-5 border-l border-slate-200 pl-6">${rightTableHtml}</div></div>
+            <div class="grid ${gridColsClass} gap-2.5 w-full mb-3">${slotsHtml}</div>
+            ${bottomHtml}
+          </div>`;
+        containerElement.appendChild(pageDiv);
+      }
+    }
+
+    function updatePreview() {
+      const wrapper = document.getElementById('preview-wrapper'); if (!wrapper) return;
+      renderReportToContainer(wrapper, false); setTimeout(autoFitPreview, 20);
+    }
+
+    async function triggerDownloadPDF() {
+      if (currentMode === 'construction') {
+        const reporterVal = document.getElementById('const-input-reporter').value;
+        if (!reporterVal) { showVisualInputError('const-input-reporter', 'const-basic-info-box'); alert("【報告書エラー】\n報告者が選択されていません。"); return; }
+      }
+      const originalTitle = document.title; let filename = "報告書"; const dateStr = getTodayString().replace(/-/g, "");
+      if (currentMode === 'cleaning') {
+        const t = getAllTemplates()[activeTemplateKey] || DEFAULT_TEMPLATES.hoshiai; filename = `${dateStr}_${t.building}_定期清掃作業報告書`;
+      } else {
+        const loc = document.getElementById('const-input-location').value || '修繕現場'; const room = document.getElementById('const-input-room').value || '';
+        const constTitle = document.getElementById('const-input-building').value || '工事報告書'; filename = `${dateStr}_${loc}${room ? '_' + room : ''}_${constTitle}`;
+      }
+      filename = filename.replace(/[\\/:*?"<>|\(\)%\s\u3000]+/g, '_').replace(/_+/g, '_');
+      document.title = filename; 
+      
+      // ★ 印刷実行と同時に履歴保存
+      await saveToHistory();
+      
+      window.print();
+      setTimeout(() => { document.title = originalTitle; }, 2000);
+    }
+
+    async function launchMailComposer() {
+      if (currentMode === 'construction') {
+        const reporterVal = document.getElementById('const-input-reporter').value;
+        if (!reporterVal) { showVisualInputError('const-input-reporter', 'const-basic-info-box'); alert("【報告書エラー】\n報告者が選択されていません。"); return; }
+      }
+      let checkedMembers = recipientsList.filter(r => r.checked);
+      if (checkedMembers.length === 0) {
+        if (confirm("【宛先確認】\n送信先の宛先が1人も選択されていません。\nよく送るお気に入りメンバーを自動選択して送信しますか？")) {
+          recipientsList.forEach(r => { if (r.favorite) r.checked = true; }); saveRecipients(); renderRecipients(); checkedMembers = recipientsList.filter(r => r.checked);
+        } else { showVisualInputError('recipient-card-box'); return; }
+      }
+
+      const recipients = checkedMembers.map(r => r.email);
+      if (currentMode === 'cleaning') { if (!recipients.includes('n-miyamoto@keishome.co.jp')) recipients.push('n-miyamoto@keishome.co.jp'); }
+      else { if (!recipients.includes('s-gotoh@keishome.co.jp')) recipients.push('s-gotoh@keishome.co.jp'); }
+
+      let buildingName = "", clientName = "", workDateVal = "", formattedWorkDate = "", summary = "", notes = "", dateCodeText = "", detailSummaryText = "", mailSubject = "", mailBody = "";
+      const replyText = "本内容や報告書に関してご不明な点がございましたら、こちらのメールに直接ご返信いただいても問題ございません。\nどうぞ宜しくお願い致します。";
+
+      if (currentMode === 'cleaning') {
+        const all = getAllTemplates(); const currentTmpl = all[activeTemplateKey] || DEFAULT_TEMPLATES.hoshiai;
+        buildingName = currentTmpl.building; clientName = currentTmpl.client; workDateVal = document.getElementById('input-work-date').value; formattedWorkDate = formatJapaneseDate(workDateVal);
+        const startTime = document.getElementById('input-start-time').value || '08:00'; const endTime = document.getElementById('input-end-time').value || '09:30';
+        summary = document.getElementById('input-summary').value || '定期清掃';
+        const noteEl = document.getElementById('input-notes'); const rawNotes = noteEl ? noteEl.value : '問題なく作業完了しております。';
+        notes = applyTemplateInterpolation(rawNotes, buildingName, "", formattedWorkDate);
+        dateCodeText = `${formattedWorkDate} ${startTime} ~ ${endTime}`; detailSummaryText = `報告摘要：${summary}`;
+        const mCode = generateManagementCode(buildingName, summary, workDateVal, false); mailSubject = `【定期清掃作業報告書】${buildingName} (${formattedWorkDate}実施) ${mCode}`;
+        mailBody = `関係者各位\n\nお疲れ様です。宮本です。\n${buildingName}の定期清掃作業報告書を送信いたします。\n\n■報告概要\nお名前 / 宛先：${clientName}\n施工・作業場所：${buildingName}\n実施日時・工期：${dateCodeText}\n${detailSummaryText}\n\n■ご報告事項 / 特記事項\n${notes}\n\n${replyText}`;
+      } else {
+        buildingName = document.getElementById('const-input-location').value || '修繕現場'; const roomVal = document.getElementById('const-input-room').value || '';
+        const constTitle = document.getElementById('const-input-building').value || '修繕工事'; workDateVal = document.getElementById('const-input-work-date').value; formattedWorkDate = formatJapaneseDate(workDateVal);
+        const noteSelectEl = document.getElementById('const-input-notes'); const noteCustomEl = document.getElementById('const-input-notes-custom');
+        const rawNotes = (noteCustomEl && noteCustomEl.value.trim() !== '') ? noteCustomEl.value.trim() : (noteSelectEl ? noteSelectEl.value : '工事は完了いたしました。');
+        if (document.getElementById('const-date-type').value === 'single') { dateCodeText = formattedWorkDate; } else { dateCodeText = `${formattedWorkDate} ~ ${formatJapaneseDate(document.getElementById('const-input-end-date').value)}`; }
+        const buildingWithRoom = roomVal ? `${buildingName} ${roomVal}` : buildingName; detailSummaryText = `工事名称：${constTitle}`;
+        const reporterVal = document.getElementById('const-input-reporter').value; const mCode = generateManagementCode(buildingName, '', workDateVal, true);
+        mailSubject = `【工事報告書】${buildingWithRoom} (${formattedWorkDate}実施) ${mCode}`;
+        mailBody = `関係者各位\n\nお疲れ様です。${reporterVal}です。\n${buildingWithRoom}の工事報告書を送信いたします。\n\n■報告概要\n施工場所：${buildingWithRoom}\n実施日・工期：${dateCodeText}\n${detailSummaryText}\n\n■工事に関する特記事項\n${notes}\n\n${replyText}`;
+      }
+
+      const originalTitle = document.title; const dateStrForFile = getTodayString().replace(/-/g, ""); let printFilename = "報告書";
+      if (currentMode === 'cleaning') { printFilename = `${dateStrForFile}_${buildingName}_定期清掃作業報告書`; }
+      else { const roomStr = roomVal ? '_' + roomVal : ''; const constTitleForFile = document.getElementById('const-input-building').value || '工事報告書'; printFilename = `${dateStrForFile}_${buildingName}${roomStr}_${constTitleForFile}`; }
+      printFilename = printFilename.replace(/[\\/:*?"<>|\(\)%\s\u3000]+/g, '_').replace(/_+/g, '_');
+      document.title = printFilename;
+
+      // ★ メール起動時にも履歴保存
+      await saveToHistory();
+
+      window.print();
+      setTimeout(() => { 
+        document.title = originalTitle;
+        const mailtoUrl = `mailto:${recipients.join(',')}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+        window.location.href = mailtoUrl;
+      }, 500);
+    }
+
+    let autoSaveTimer = null;
+    function triggerAutoSave() {
+      showAutoSaveIndicator("💾 下書きを保存中...");
+      if (autoSaveTimer) clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(saveCurrentFormAsDraft, 1000);
+    }
+
+    function showAutoSaveIndicator(text, isGreen = false) {
+      const indicator = document.getElementById('auto-save-indicator'); if (!indicator) return;
+      indicator.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isGreen ? 'bg-emerald-400' : 'bg-amber-400'}"></span>${text}`;
+      indicator.className = `text-[10px] bg-slate-800 text-slate-300 px-2.5 py-1 rounded border border-slate-700 flex items-center gap-1 font-medium scale-102 z-50`;
+      setTimeout(() => indicator.className = `text-[10px] bg-slate-800 text-slate-400 px-2 py-1 rounded border border-slate-700 flex items-center gap-1 font-medium z-50`, 2000);
+    }
+
+    // ====== 現在の入力状態をオブジェクト化するヘルパー ======
+    function getCurrentFormData() {
+      return {
+        currentMode: currentMode, activeTemplateKey: activeTemplateKey,
+        cleaning: {
+          workDate: document.getElementById('input-work-date').value, startTime: document.getElementById('input-start-time').value, endTime: document.getElementById('input-end-time').value,
+          reportDate: document.getElementById('input-report-date').value, staff: document.getElementById('input-staff').value, reporter: document.getElementById('input-reporter').value,
+          summary: document.getElementById('input-summary') ? document.getElementById('input-summary').value : '', notes: document.getElementById('input-notes') ? document.getElementById('input-notes').value : '',
+          items: photoItems
+        },
+        construction: {
+          building: document.getElementById('const-input-building').value, location: document.getElementById('const-input-location').value, room: document.getElementById('const-input-room').value,
+          dateType: document.getElementById('const-date-type').value, reportDate: document.getElementById('const-input-report-date').value, workDate: document.getElementById('const-input-work-date').value,
+          endDate: document.getElementById('const-input-end-date').value, reporter: document.getElementById('const-input-reporter').value, notes: document.getElementById('const-input-notes') ? document.getElementById('const-input-notes').value : '',
+          notesCustom: document.getElementById('const-input-notes-custom') ? document.getElementById('const-input-notes-custom').value : '', items: constPhotoItems
+        },
+        recipients: recipientsList.map(r => ({ email: r.email, checked: r.checked }))
+      };
+    }
+
+    // ★ IndexedDB 下書き保存 ★
+    async function saveCurrentFormAsDraft() {
+      try {
+        const draft = getCurrentFormData();
+        const db = await openDB(); const tx = db.transaction('drafts', 'readwrite'); const store = tx.objectStore('drafts');
+        store.put(draft, 'currentDraft'); 
+        tx.oncomplete = () => { showAutoSaveIndicator("💾 下書きを自動保存しました", true); };
+        tx.onerror = () => { throw tx.error; };
+      } catch (e) { console.error("IndexedDB AutoSave Error:", e); showAutoSaveIndicator("⚠️ 下書きの保存に失敗しました", false); }
+    }
+
+    // ★ IndexedDB 履歴保存 (最大30件) ★
+    async function saveToHistory() {
+      try {
+        const data = getCurrentFormData();
+        data.timestamp = Date.now();
+        let title = "";
+        if(data.currentMode === 'cleaning'){
+           title = `【清掃】${data.cleaning.workDate} ` + (document.getElementById('current-template-building').textContent || "未設定");
+        } else {
+           const loc = data.construction.location || "未設定";
+           const rm = data.construction.room ? ` ${data.construction.room}` : "";
+           title = `【工事】${data.construction.workDate} ${loc}${rm}`;
+        }
+        data.historyTitle = title;
+
+        const db = await openDB();
+        const tx = db.transaction('history', 'readwrite');
+        const store = tx.objectStore('history');
+        store.add(data);
+        
+        // 30件を超えたら古いものを削除
+        const countReq = store.count();
+        countReq.onsuccess = () => {
+          if (countReq.result > 30) {
+             const cursorReq = store.openCursor();
+             cursorReq.onsuccess = (e) => {
+               const cursor = e.target.result;
+               if(cursor) { cursor.delete(); }
+             };
+          }
+        };
+      } catch(e) { console.error("History Save Error:", e); }
+    }
+
+    async function loadHistoryList() {
+      const container = document.getElementById('history-list-container');
+      container.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">読み込み中...</p>';
+      try {
+        const db = await openDB();
+        const tx = db.transaction('history', 'readonly');
+        const store = tx.objectStore('history');
+        const req = store.getAll();
+        
+        req.onsuccess = () => {
+          const list = req.result.sort((a, b) => b.timestamp - a.timestamp); // 新しい順
+          if(list.length === 0) {
+            container.innerHTML = '<p class="text-center text-xs text-slate-400 py-4">保存された履歴はありません。</p>';
+            return;
+          }
+          container.innerHTML = '';
+          list.forEach(item => {
+            const date = new Date(item.timestamp);
+            const dateStr = `${date.getFullYear()}/${String(date.getMonth()+1).padStart(2,'0')}/${String(date.getDate()).padStart(2,'0')} ${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}`;
+            
+            const div = document.createElement('div');
+            div.className = "flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 transition";
+            div.innerHTML = `
+              <div class="min-w-0 flex-1 pr-2">
+                <p class="text-[11px] font-bold text-slate-800 truncate">${item.historyTitle}</p>
+                <p class="text-[9px] text-slate-500">作成日時: ${dateStr}</p>
+              </div>
+              <button type="button" onclick="restoreFromHistory(${item.id})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold rounded shadow-sm whitespace-nowrap">このデータから作成</button>
+            `;
+            container.appendChild(div);
+          });
+        };
+      } catch(e) {
+        container.innerHTML = '<p class="text-center text-xs text-red-400 py-4">履歴の読み込みに失敗しました。</p>';
+        console.error(e);
+      }
+    }
+
+    async function restoreFromHistory(id) {
+      if(!confirm("現在の入力内容は上書きされます。この履歴からデータを復元してよろしいですか？")) return;
+      try {
+        const db = await openDB();
+        const tx = db.transaction('history', 'readonly');
+        const store = tx.objectStore('history');
+        const req = store.get(id);
+        
+        req.onsuccess = () => {
+          if(req.result) {
+            applyDraftData(req.result);
+            closeHistoryModal();
+            showAutoSaveIndicator("🔄 過去の履歴からデータを復元しました", true);
+            triggerAutoSave(); // 下書きとしても保存
+          }
+        };
+      } catch(e) { console.error("Restore Error:", e); alert("復元に失敗しました。"); }
+    }
+
+    function openHistoryModal() {
+      document.getElementById('history-modal').classList.remove('hidden');
+      loadHistoryList();
+    }
+    function closeHistoryModal() {
+      document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    // 復元処理の共通化 (下書き復元・履歴復元用)
+    function applyDraftData(draft) {
+      currentMode = draft.currentMode || 'cleaning'; activeTemplateKey = draft.activeTemplateKey || 'hoshiai';
+      if (draft.cleaning) {
+        document.getElementById('input-work-date').value = draft.cleaning.workDate || "";
+        document.getElementById('input-start-time').value = draft.cleaning.startTime || "08:00";
+        document.getElementById('input-end-time').value = draft.cleaning.endTime || "09:30";
+        document.getElementById('input-report-date').value = draft.cleaning.reportDate || "";
+        document.getElementById('input-staff').value = draft.cleaning.staff || "";
+        document.getElementById('input-reporter').value = draft.cleaning.reporter || "";
+        if (draft.cleaning.summary) { const sumEl = document.getElementById('input-summary'); if (sumEl) sumEl.value = draft.cleaning.summary; }
+        if (draft.cleaning.notes) { const noteEl = document.getElementById('input-notes'); if (noteEl) noteEl.value = draft.cleaning.notes; }
+        photoItems = draft.cleaning.items || [];
+        photoItems.forEach(item => { if (!item.photoUrl) item.photoUrl = createPlaceholderSvg(item.status, item.zone, ""); if (item.pageBreakBefore === undefined) item.pageBreakBefore = false; if (!item.pageLayout) item.pageLayout = 'cols2'; });
+      }
+      if (draft.construction) {
+        document.getElementById('const-input-building').value = draft.construction.building || ""; document.getElementById('const-input-location').value = draft.construction.location || "";
+        document.getElementById('const-input-room').value = draft.construction.room || ""; document.getElementById('const-date-type').value = draft.construction.dateType || "single";
+        document.getElementById('const-input-report-date').value = draft.construction.reportDate || ""; document.getElementById('const-input-work-date').value = draft.construction.workDate || "";
+        document.getElementById('const-input-end-date').value = draft.construction.endDate || ""; document.getElementById('const-input-reporter').value = draft.construction.reporter || "";
+        if (draft.construction.notes) { const noteEl = document.getElementById('const-input-notes'); if (noteEl) noteEl.value = draft.construction.notes; }
+        if (draft.construction.notesCustom !== undefined) { const noteCustomEl = document.getElementById('const-input-notes-custom'); if (noteCustomEl) noteCustomEl.value = draft.construction.notesCustom; }
+        constPhotoItems = draft.construction.items || [];
+        constPhotoItems.forEach(item => { if (!item.photoUrl) item.photoUrl = createPlaceholderSvg(item.status, item.zone, ""); if (item.pageBreakBefore === undefined) item.pageBreakBefore = false; if (!item.pageLayout) item.pageLayout = 'cols2'; });
+      }
+      if (draft.recipients) {
+        draft.recipients.forEach(dr => { const match = recipientsList.find(r => r.email === dr.email); if (match) match.checked = dr.checked; });
+        saveRecipients();
+      }
+      switchAppMode(currentMode); loadTemplate(activeTemplateKey); toggleConstDateInputs();
+    }
+
+    async function checkDraftDataOnLoad() {
+      try {
+        const db = await openDB(); const tx = db.transaction('drafts', 'readonly'); const store = tx.objectStore('drafts');
+        const req = store.get('currentDraft');
+        req.onsuccess = () => { if (req.result) { const banner = document.getElementById('draft-restore-banner'); if (banner) banner.classList.remove('hidden'); } };
+      } catch (err) { console.error("Draft check error:", err); }
+    }
+
+    async function restoreDraftData() {
+      try {
+        const db = await openDB(); const tx = db.transaction('drafts', 'readonly'); const store = tx.objectStore('drafts');
+        const req = store.get('currentDraft');
+        req.onsuccess = () => {
+          const draft = req.result; if (!draft) return;
+          applyDraftData(draft);
+          const banner = document.getElementById('draft-restore-banner'); if (banner) banner.classList.add('hidden');
+          showAutoSaveIndicator("💾 前回の編集データを完全に復元しました", true);
+        };
+      } catch (err) { console.error("Draft Restore Error:", err); alert("復元に失敗しました。新しいデータから開始します。"); discardDraftData(); }
+    }
+
+    async function discardDraftData() {
+      try {
+        const db = await openDB(); const tx = db.transaction('drafts', 'readwrite'); const store = tx.objectStore('drafts'); store.delete('currentDraft');
+        tx.oncomplete = () => { const banner = document.getElementById('draft-restore-banner'); if (banner) banner.classList.add('hidden'); showAutoSaveIndicator("♻️ 下書きを削除し新規作成します", true); };
+      } catch (err) { console.error("Discard Error:", err); }
+    }
+
+    // ========== 描き込みエディタ関連 (省略せず完全実装) ==========
+    let drawTargetIndex = -1; let drawCanvas = null; let drawCtx = null; let isDrawing = false; let drawTool = 'pencil'; let drawColor = '#ef4444'; let drawWidth = 3; let drawStartX = 0; let drawStartY = 0; let lastX = 0; let lastY = 0;
+    let drawHistory = []; let originalImageSrc = ""; let floatingTextEls = []; let activeTextEl = null; let memCanvas = null; let memCtx = null;
+
+    function initDrawCanvasEvents() {
+      const canvas = document.getElementById('draw-canvas'); if (!canvas) return;
+      canvas.addEventListener('mousedown', startDrawAction); canvas.addEventListener('mousemove', moveDrawAction); canvas.addEventListener('mouseup', endDrawAction); canvas.addEventListener('mouseleave', endDrawAction);
+      canvas.addEventListener('touchstart', function(e) { startDrawAction(e); e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('touchmove', function(e) { moveDrawAction(e); e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('touchend', function(e) { endDrawAction(e); e.preventDefault(); }, { passive: false });
+    }
+
+    function openDrawStampModal(index) {
+      drawTargetIndex = index; const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems; const item = activeItems[index]; if (!item) return;
+      document.body.classList.add('modal-open'); // スクロールロック
+      drawHistory = []; originalImageSrc = item.originalPhotoUrl || item.photoUrl;
+      const textLayer = document.getElementById('text-layer-container'); if (textLayer) textLayer.innerHTML = ''; floatingTextEls = []; activeTextEl = null;
+      document.getElementById('draw-stamp-modal').classList.remove('hidden');
+      drawCanvas = document.getElementById('draw-canvas'); drawCtx = drawCanvas.getContext('2d');
+      const img = new Image();
+      img.onload = function() {
+        const maxEditSize = 750; let w = img.width, h = img.height; if (w > maxEditSize) { h *= maxEditSize / w; w = maxEditSize; }
+        drawCanvas.width = w; drawCanvas.height = h; drawCtx.drawImage(img, 0, 0, w, h);
+        const canvasContainer = document.getElementById('canvas-container');
+        if (canvasContainer) { canvasContainer.style.width = w + "px"; canvasContainer.style.height = h + "px"; const textLayerContainer = document.getElementById('text-layer-container'); if (textLayerContainer) { textLayerContainer.style.width = w + "px"; textLayerContainer.style.height = h + "px"; } }
+        if (!memCanvas) { memCanvas = document.createElement('canvas'); }
+        memCanvas.width = w; memCanvas.height = h; memCtx = memCanvas.getContext('2d');
+        setDrawTool('pencil'); setDrawColor('#ef4444'); setDrawWidth(3); drawHistory = []; saveDrawHistory();
+      };
+      img.src = originalImageSrc;
+    }
+
+    function getCanvasCoordinates(e) {
+      const rect = drawCanvas.getBoundingClientRect(); const scaleX = drawCanvas.width / rect.width; const scaleY = drawCanvas.height / rect.height;
+      let clientX = 0; let clientY = 0;
+      if (e.touches && e.touches.length > 0) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; } else if (e.changedTouches && e.changedTouches.length > 0) { clientX = e.changedTouches[0].clientX; clientY = e.changedTouches[0].clientY; } else { clientX = e.clientX; clientY = e.clientY; }
+      return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+    }
+
+    function startDrawAction(e) {
+      if (!drawCanvas || !drawCtx) return;
+      if (activeTextEl) setActiveText(null);
+      const coords = getCanvasCoordinates(e);
+      if (drawTool === 'text') {
+        const userText = prompt("写真に合成する文字を入力してください：\n※追加後、ドラッグで移動や色・サイズの変更が可能です。");
+        if (userText && userText.trim() !== "") addFloatingText(userText.trim(), coords.x, coords.y);
+        isDrawing = false; return;
+      }
+      isDrawing = true; lastX = coords.x; lastY = coords.y; drawStartX = coords.x; drawStartY = coords.y;
+      if (drawTool === 'pencil') { drawCtx.beginPath(); drawCtx.moveTo(lastX, lastY); drawCtx.strokeStyle = drawColor; drawCtx.lineWidth = drawWidth; drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round'; }
+    }
+
+    function moveDrawAction(e) {
+      if (!isDrawing || !drawCanvas || !drawCtx) return;
+      const coords = getCanvasCoordinates(e);
+      if (drawTool === 'pencil') {
+        drawCtx.beginPath(); drawCtx.moveTo(lastX, lastY); drawCtx.lineTo(coords.x, coords.y); drawCtx.strokeStyle = drawColor; drawCtx.lineWidth = drawWidth; drawCtx.lineCap = 'round'; drawCtx.lineJoin = 'round'; drawCtx.stroke();
+        lastX = coords.x; lastY = coords.y;
+      } else {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); drawCtx.drawImage(memCanvas, 0, 0);
+        drawCtx.strokeStyle = drawColor; drawCtx.fillStyle = 'transparent'; drawCtx.lineWidth = drawWidth; drawCtx.lineCap = 'round';
+        if (drawTool === 'arrow') drawArrow(drawStartX, drawStartY, coords.x, coords.y, drawWidth * 3);
+        else if (drawTool === 'circle') { const radius = Math.sqrt(Math.pow(coords.x - drawStartX, 2) + Math.pow(coords.y - drawStartY, 2)); drawCtx.beginPath(); drawCtx.arc(drawStartX, drawStartY, radius, 0, Math.PI * 2); drawCtx.stroke(); }
+      }
+    }
+
+    function endDrawAction(e) { if (!isDrawing) return; isDrawing = false; saveDrawHistory(); }
+
+    function drawArrow(fromx, fromy, tox, toy, r) {
+      const angle = Math.atan2(toy - fromy, tox - fromx); drawCtx.beginPath(); drawCtx.moveTo(fromx, fromy); drawCtx.lineTo(tox, toy); drawCtx.stroke(); drawCtx.beginPath(); drawCtx.moveTo(tox, toy);
+      let x = r * Math.cos(angle) + tox, y = r * Math.sin(angle) + toy; drawCtx.moveTo(tox, toy);
+      x = r * Math.cos(angle + Math.PI * 5 / 6) + tox; y = r * Math.sin(angle + Math.PI * 5 / 6) + toy; drawCtx.lineTo(x, y);
+      x = r * Math.cos(angle - Math.PI * 5 / 6) + tox; y = r * Math.sin(angle - Math.PI * 5 / 6) + toy; drawCtx.lineTo(x, y);
+      drawCtx.closePath(); drawCtx.fillStyle = drawColor; drawCtx.fill();
+    }
+
+    function saveDrawHistory() {
+      if (!drawCtx || !memCanvas) return;
+      memCtx.clearRect(0, 0, memCanvas.width, memCanvas.height); memCtx.drawImage(drawCanvas, 0, 0);
+      const img = new Image(); img.src = drawCanvas.toDataURL('image/jpeg', 0.9); drawHistory.push(img); if (drawHistory.length > 15) drawHistory.shift();
+    }
+
+    function undoDraw() {
+      if (drawHistory.length > 1) {
+        drawHistory.pop(); const prevImg = drawHistory[drawHistory.length - 1];
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); drawCtx.drawImage(prevImg, 0, 0);
+        memCtx.clearRect(0, 0, memCanvas.width, memCanvas.height); memCtx.drawImage(drawCanvas, 0, 0);
+      } else { alert("これ以上元に戻せません。"); }
+    }
+
+    function clearDrawCanvas() {
+      if (!confirm("描き込み内容（テキスト含む）をすべて消去して最初の状態に戻しますか？")) return;
+      const img = new Image();
+      img.onload = function() {
+        drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height); drawCtx.drawImage(img, 0, 0, drawCanvas.width, drawCanvas.height);
+        memCtx.clearRect(0, 0, memCanvas.width, memCanvas.height); memCtx.drawImage(drawCanvas, 0, 0);
+        drawHistory = []; saveDrawHistory();
+        const layer = document.getElementById('text-layer-container'); if (layer) layer.innerHTML = ''; floatingTextEls = []; activeTextEl = null;
+      };
+      img.src = originalImageSrc;
+    }
+
+    function setDrawTool(tool) {
+      drawTool = tool; const tools = ['pencil', 'arrow', 'circle', 'text'];
+      tools.forEach(t => { const btn = document.getElementById(`tool-${t}`); if (btn) { btn.className = (t === tool) ? "py-1.5 px-2 bg-indigo-600 text-white rounded font-bold border border-indigo-500 hover:bg-indigo-700 flex items-center gap-1 justify-center cursor-pointer" : "py-1.5 px-2 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 hover:bg-slate-700 flex items-center gap-1 justify-center cursor-pointer"; } });
+    }
+
+    function setDrawColor(color) {
+      drawColor = color; if (drawCtx) { drawCtx.strokeStyle = color; drawCtx.fillStyle = color; }
+      if (activeTextEl) {
+        activeTextEl.style.color = color; activeTextEl.dataset.color = color;
+        if (color === '#ffffff' || color === '#000000') { activeTextEl.style.webkitTextStroke = "0px transparent"; if (color === '#ffffff') { activeTextEl.style.filter = "drop-shadow(1px 1px 3px rgba(0, 0, 0, 0.95))"; } else { activeTextEl.style.filter = "drop-shadow(1px 1px 2px rgba(255, 255, 255, 0.6))"; } }
+        else { activeTextEl.style.webkitTextStroke = "1px #ffffff"; activeTextEl.style.filter = "drop-shadow(1px 1.5px 2px rgba(0, 0, 0, 0.45))"; }
+      }
+      const colorDefs = { '#ef4444': { id: 'color-red', bgClass: 'bg-red-500' }, '#eab308': { id: 'color-yellow', bgClass: 'bg-yellow-500' }, '#3b82f6': { id: 'color-blue', bgClass: 'bg-blue-500' }, '#10b981': { id: 'color-green', bgClass: 'bg-emerald-500' }, '#ffffff': { id: 'color-white', bgClass: 'bg-white' }, '#000000': { id: 'color-black', bgClass: 'bg-black' } };
+      Object.keys(colorDefs).forEach(c => { const def = colorDefs[c]; const el = document.getElementById(def.id); if (el) { if (c === color) { el.className = `w-6 h-6 lg:w-7 lg:h-7 rounded-full ${def.bgClass} border-4 border-slate-900 ring-2 ring-indigo-500 transition scale-110 shadow-lg cursor-pointer`; } else { el.className = `w-6 h-6 lg:w-7 lg:h-7 rounded-full ${def.bgClass} border-2 border-slate-700 hover:scale-105 transition cursor-pointer`; } } });
+    }
+
+    function setDrawWidth(width) {
+      drawWidth = width; if (drawCtx) drawCtx.lineWidth = width;
+      if (activeTextEl && drawCanvas) {
+        const internalFontSize = width === 3 ? Math.max(18, drawCanvas.width * 0.032) : Math.max(26, drawCanvas.width * 0.048); activeTextEl.dataset.internalFontSize = internalFontSize;
+        const rect = drawCanvas.getBoundingClientRect(); const scale = rect.width / drawCanvas.width; activeTextEl.style.fontSize = `${internalFontSize * scale}px`;
+      }
+      const btnThin = document.getElementById('width-thin'); const btnThick = document.getElementById('width-thick');
+      if (btnThin && btnThick) { if (width === 3) { btnThin.className = "flex-1 py-1 bg-indigo-600 text-white rounded font-bold border border-indigo-500 cursor-pointer"; btnThick.className = "flex-1 py-1 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 cursor-pointer"; } else { btnThin.className = "flex-1 py-1 bg-slate-800 text-slate-300 rounded font-bold border border-slate-700 cursor-pointer"; btnThick.className = "flex-1 py-1 bg-indigo-600 text-white rounded font-bold border border-indigo-500 cursor-pointer"; } }
+    }
+
+    function addFloatingText(text, canvasX, canvasY) {
+      const layer = document.getElementById('text-layer-container'); const el = document.createElement('div'); el.className = 'floating-text-element active'; el.style.pointerEvents = 'auto'; 
+      const pctX = (canvasX / drawCanvas.width) * 100; const pctY = (canvasY / drawCanvas.height) * 100;
+      el.style.left = `${pctX}%`; el.style.top = `${pctY}%`; el.style.color = drawColor; el.dataset.color = drawColor;
+      const internalFontSize = drawWidth === 3 ? Math.max(18, drawCanvas.width * 0.032) : Math.max(26, drawCanvas.width * 0.048); el.dataset.internalFontSize = internalFontSize;
+      const rect = drawCanvas.getBoundingClientRect(); const scale = rect.width / drawCanvas.width; el.style.fontSize = `${internalFontSize * scale}px`;
+      if (drawColor === '#ffffff' || drawColor === '#000000') { el.style.webkitTextStroke = "0px transparent"; if (drawColor === '#ffffff') { el.style.filter = "drop-shadow(1px 1px 3px rgba(0, 0, 0, 0.95))"; } else { el.style.filter = "drop-shadow(1px 1px 2px rgba(255, 255, 255, 0.6))"; } }
+      else { el.style.webkitTextStroke = "1px #ffffff"; el.style.filter = "drop-shadow(1px 1.5px 2px rgba(0, 0, 0, 0.45))"; }
+      el.innerHTML = `<span class="text-content">${text}</span><div class="floating-text-delete">✕</div>`;
+
+      let isDragging = false; let startClientX, startClientY; let startPctX, startPctY;
+      const startDrag = (e) => { e.stopPropagation(); setActiveText(el); isDragging = true; startClientX = e.clientX || (e.touches && e.touches[0].clientX); startClientY = e.clientY || (e.touches && e.touches[0].clientY); startPctX = parseFloat(el.style.left); startPctY = parseFloat(el.style.top); };
+      el.addEventListener('mousedown', startDrag); el.addEventListener('touchstart', startDrag, {passive: false});
+
+      const onMove = (e) => {
+        if (!isDragging) return; const clientX = e.clientX || (e.touches && e.touches[0].clientX); const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        const dx = clientX - startClientX; const dy = clientY - startClientY;
+        const canvasRect = drawCanvas.getBoundingClientRect(); const pctDx = (dx / canvasRect.width) * 100; const pctDy = (dy / canvasRect.height) * 100;
+        let newPctX = startPctX + pctDx; let newPctY = startPctY + pctDy;
+        newPctX = Math.max(2, Math.min(newPctX, 98)); newPctY = Math.max(5, Math.min(newPctY, 95)); el.style.left = `${newPctX}%`; el.style.top = `${newPctY}%`;
+      };
+      const onEnd = () => { isDragging = false; };
+      document.addEventListener('mousemove', onMove); document.addEventListener('touchmove', onMove, {passive: false}); document.addEventListener('mouseup', onEnd); document.addEventListener('touchend', onEnd);
+      el.querySelector('.floating-text-delete').addEventListener('click', (e) => { e.stopPropagation(); el.remove(); floatingTextEls = floatingTextEls.filter(t => t !== el); activeTextEl = null; });
+      layer.appendChild(el); floatingTextEls.push(el); setActiveText(el);
+    }
+
+    function setActiveText(el) {
+      floatingTextEls.forEach(t => t.classList.remove('active'));
+      if (el) { el.classList.add('active'); activeTextEl = el; setDrawTool('text'); } else { activeTextEl = null; }
+    }
+
+    function closeDrawStampModal() {
+      document.body.classList.remove('modal-open');
+      document.getElementById('draw-stamp-modal').classList.add('hidden');
+    }
+
+    function saveDrawCanvasResult() {
+      setActiveText(null); 
+      floatingTextEls.forEach(el => {
+        const span = el.querySelector('.text-content'); if (!span) return; const text = span.innerText;
+        const pctX = parseFloat(el.style.left); const pctY = parseFloat(el.style.top);
+        const canvasX = (pctX / 100) * drawCanvas.width; const canvasY = (pctY / 100) * drawCanvas.height;
+        const internalFontSize = parseFloat(el.dataset.internalFontSize) || 24;
+        drawCtx.font = `bold ${internalFontSize}px 'Noto Sans JP', sans-serif`; drawCtx.textBaseline = 'middle'; drawCtx.textAlign = 'center';
+        const elColor = el.dataset.color || '#ef4444'; const isWhiteOrBlack = (elColor === '#ffffff' || elColor === '#000000');
+        if (!isWhiteOrBlack) { drawCtx.strokeStyle = '#ffffff'; drawCtx.lineWidth = Math.max(1.0, internalFontSize * 0.02); drawCtx.lineJoin = 'round'; drawCtx.strokeText(text, canvasX, canvasY); }
+        drawCtx.fillStyle = elColor; drawCtx.fillText(text, canvasX, canvasY);
+      });
+
+      const dataUrl = drawCanvas.toDataURL('image/jpeg', 0.88);
+      const activeItems = (currentMode === 'cleaning') ? photoItems : constPhotoItems;
+      if (activeItems[drawTargetIndex]) {
+        const imgObj = new Image();
+        imgObj.onload = function() {
+          const isVert = imgObj.width <= imgObj.height; activeItems[drawTargetIndex].originalPhotoUrl = dataUrl; activeItems[drawTargetIndex].isVertical = isVert; activeItems[drawTargetIndex].isPlaceholder = false;
+          cropImage(dataUrl, function(croppedBase64) {
+            activeItems[drawTargetIndex].photoUrl = croppedBase64; renderPhotoForms(); updatePreview(); triggerAutoSave(); closeDrawStampModal(); showAutoSaveIndicator("🎨 写真への描き込みを適用・保存しました", true);
+          });
+        };
+        imgObj.src = dataUrl;
+      }
+    }
+  </script>
+</body>
+</html>
